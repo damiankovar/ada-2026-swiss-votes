@@ -4,4 +4,4 @@ requests
 matplotlib
 jupyter
 odfpy
-scikit-learn
+scikit-learn>=1.7
