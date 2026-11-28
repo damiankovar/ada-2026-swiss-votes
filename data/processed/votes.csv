@@ -1,0 +1,147 @@
+vote_date,vote_id,fso_vote_id,provisional,title_de,measure_type,policy_area_code,policy_area,rec_fdp,rec_sp,rec_svp,rec_centre,rec_greens,rec_glp,national_yes_votes,national_no_votes,national_yes_no_votes,national_valid_votes,national_yes_pct
+2010-03-07,548.0,5480,False,Verfassungsartikel über die Forschung am Menschen,Mandatory referendum,11,Education and research,yes,yes,no,yes,free vote,yes,1708488,504167,2212655,2212655,77.21438724066789
+2010-03-07,549.0,5490,False,Tierschutzanwalt-Initiative,Popular initiative,9,Environment and living space,no,yes,no,no,yes,yes,671731,1605141,2276872,2276872,29.50236113404706
+2010-03-07,550.0,5500,False,Berufliche Vorsorge: Anpassung des Mindestumwandlungssatzes,Optional referendum,10,Social policy,yes,no,yes,yes,no,yes,617209,1646369,2263578,2263578,27.266964071925067
+2010-09-26,551.0,5510,False,Revision des Arbeitslosenversicherungsgesetzes,Optional referendum,10,Social policy,yes,no,yes,yes,no,yes,958913,836101,1795014,1795014,53.420920393935646
+2010-11-28,552.1,5521,False,Ausschaffungsinitiative,Popular initiative,10,Social policy,no,no,yes,no,no,no,1397923,1243942,2641865,2674627,52.91424807853543
+2010-11-28,552.2,5522,False,Gegenentwurf zur Ausschaffungsinitiative,Direct counter-proposal,10,Social policy,yes,no,no,yes,no,yes,1189269,1407830,2597099,2674627,45.79220892233989
+2010-11-28,552.3,5523,False,Stichfrage zu Ausschaffungsinitiative und Gegenentwurf,Tie-break question,10,Social policy,prefer counter-proposal,prefer counter-proposal,prefer initiative,prefer counter-proposal,,prefer counter-proposal,1252761,1271365,2524126,2674627,49.63147640014801
+2010-11-28,553.0,5530,False,«Steuergerechtigkeits-Initiative»,Popular initiative,6,Public finances,no,yes,no,no,yes,no,1073229,1510589,2583818,2583818,41.53655559331191
+2011-02-13,554.0,5540,False,Initiative «Für den Schutz vor Waffengewalt»,Popular initiative,1,State organisation,no,yes,no,no,yes,yes,1083312,1395812,2479124,2479124,43.697370522813706
+2012-03-11,555.0,5550,False,Zweitwohnungsinitiative,Popular initiative,9,Environment and living space,no,yes,no,no,yes,no,1152598,1123802,2276400,2276400,50.632489896327534
+2012-03-11,556.0,5560,False,Initiative «Für ein steuerlich begünstigtes Bausparen»,Popular initiative,9,Environment and living space,yes,no,yes,yes,no,no,980273,1237825,2218098,2218098,44.19430521104117
+2012-03-11,557.0,5570,False,Initiative «6 Wochen Ferien für alle»,Popular initiative,4,Economy,no,yes,no,no,yes,no,771717,1531986,2303703,2303703,33.4989796861835
+2012-03-11,558.0,5580,False,Regelung der Geldspiele zugunsten gemeinnütziger Zwecke,Direct counter-proposal,4,Economy,yes,yes,yes,yes,yes,yes,1916182,284108,2200290,2200290,87.08770207563549
+2012-03-11,559.0,5590,False,Gesetz über die Buchpreisbindung,Optional referendum,12,"Culture, religion, media",no,yes,no,yes,yes,no,966633,1234222,2200855,2200855,43.9207944185328
+2012-06-17,560.0,5600,False,Initiative «Eigene vier Wände dank Bausparen»,Popular initiative,9,Environment and living space,yes,no,yes,no,no,no,601449,1332839,1934288,1934288,31.094076993705176
+2012-06-17,561.0,5610,False,Initiative «Staatsverträge vors Volk!»,Popular initiative,2,Foreign policy,no,no,yes,no,no,no,480173,1462659,1942832,1942832,24.715106607261976
+2012-06-17,562.0,5620,False,Gesetz über die Krankenversicherung (Managed Care),Optional referendum,10,Social policy,yes,no,no,yes,free vote,yes,466862,1482667,1949529,1949529,23.94742524989369
+2012-09-23,563.0,5630,False,Bundesbeschluss über die Jugendmusikförderung,Direct counter-proposal,11,Education and research,no,yes,no,yes,yes,yes,1552045,583231,2135276,2135276,72.68591975931918
+2012-09-23,564.0,5640,False,Initiative «Sicheres Wohnen im Alter»,Popular initiative,9,Environment and living space,no,no,yes,no,no,no,1014016,1125495,2139511,2139511,47.39475515666898
+2012-09-23,565.0,5650,False,Initiative «Schutz vor Passivrauchen»,Popular initiative,10,Social policy,no,yes,no,no,yes,no,741205,1437985,2179190,2179190,34.01286716624067
+2012-11-25,566.0,5660,False,Tierseuchengesetz,Optional referendum,5,Agriculture,yes,yes,no,yes,yes,yes,946220,439484,1385704,1385704,68.2844243792325
+2013-03-03,567.0,5670,False,Bundesbeschluss über die Familienpolitik,Mandatory referendum,10,Social policy,no,yes,no,yes,yes,yes,1283951,1078531,2362482,2362482,54.34754635167591
+2013-03-03,568.0,5680,False,Initiative «gegen die Abzockerei»,Popular initiative,4,Economy,no,yes,no,no,yes,no,1616184,761975,2378159,2378159,67.95945939695369
+2013-03-03,569.0,5690,False,Raumplanungsgesetz,Optional referendum,9,Environment and living space,no,yes,no,yes,yes,yes,1476942,871514,2348456,2348456,62.88991575741679
+2013-06-09,570.0,5700,False,Initiative «Volkswahl des Bundesrates»,Popular initiative,1,State organisation,no,no,yes,no,no,no,480291,1550080,2030371,2030371,23.655331956573455
+2013-06-09,571.0,5710,False,Asylgesetz,Optional referendum,10,Social policy,yes,no,yes,yes,no,yes,1573007,432174,2005181,2005181,78.44713270273357
+2013-09-22,572.0,5720,False,Initiative zur Aufhebung der Wehrpflicht,Popular initiative,3,Security policy,no,yes,no,no,yes,no,644985,1762811,2407796,2407796,26.78736072325064
+2013-09-22,573.0,5730,False,Epidemiengesetz,Optional referendum,10,Social policy,yes,yes,no,yes,yes,yes,1416741,944387,2361128,2361128,60.0027190393744
+2013-09-22,574.0,5740,False,Arbeitsgesetz (Öffnungszeiten von Tankstellenshops),Optional referendum,4,Economy,yes,no,yes,yes,no,yes,1324528,1049508,2374036,2374036,55.792245778918264
+2013-11-24,575.0,5750,False,Initiative «1:12 – Für gerechte Löhne»,Popular initiative,4,Economy,no,yes,no,no,yes,no,954787,1796930,2751717,2751717,34.697863188692736
+2013-11-24,576.0,5760,False,«Familieninitiative»,Popular initiative,10,Social policy,no,no,yes,no,no,no,1139670,1604491,2744161,2744161,41.53072651349538
+2013-11-24,577.0,5770,False,Änderung des Nationalstrassenabgabegesetzes (Autobahnvignette),Optional referendum,8,Transport and infrastructure,yes,free vote,no,yes,no,no,1087368,1662748,2750116,2750116,39.538986719105665
+2014-02-09,578.0,5780,False,Finanzierung und Ausbau der Eisenbahninfrastruktur (FABI),Direct counter-proposal,8,Transport and infrastructure,yes,yes,no,yes,yes,yes,1776878,1088176,2865054,2865054,62.0190055754621
+2014-02-09,579.0,5790,False,Initiative «Abtreibungsfinanzierung ist Privatsache»,Popular initiative,10,Social policy,no,no,yes,no,no,no,873060,2019549,2892609,2892609,30.182440834554548
+2014-02-09,580.0,5800,False,Initiative «Gegen Masseneinwanderung»,Popular initiative,2,Foreign policy,no,no,yes,no,no,no,1463854,1444552,2908406,2908406,50.33183125052005
+2014-05-18,581.0,5810,False,Bundesbeschluss über die medizinische Grundversorgung,Direct counter-proposal,10,Social policy,yes,yes,no,yes,yes,yes,2480870,336196,2817066,2817066,88.0657393188516
+2014-05-18,582.0,5820,False,Initiative «Pädophile sollen nicht mehr mit Kindern arbeiten dürfen»,Popular initiative,1,State organisation,no,no,yes,no,no,no,1819822,1044704,2864526,2864526,63.52960315249364
+2014-05-18,583.0,5830,False,«Mindestlohn-Initiative»,Popular initiative,4,Economy,no,yes,no,no,yes,no,687571,2210192,2897763,2897763,23.727647844216385
+2014-05-18,584.0,5840,False,Fonds zur Beschaffung des Kampfflugzeugs Gripen,Optional referendum,3,Security policy,yes,no,yes,yes,no,no,1345726,1542761,2888487,2888487,46.589304365918906
+2014-09-28,585.0,5850,False,Initiative «Schluss mit der MwSt-Diskriminierung des Gastgewerbes!»,Popular initiative,6,Public finances,no,no,yes,free vote,no,no,684563,1718827,2403390,2403390,28.48322577692343
+2014-09-28,586.0,5860,False,Initiative «Für eine öffentliche Krankenkasse»,Popular initiative,10,Social policy,no,yes,no,no,yes,no,933012,1512036,2445048,2445048,38.15925086133279
+2014-11-30,587.0,5870,False,Initiative zur Abschaffung der Pauschalbesteuerung,Popular initiative,6,Public finances,no,yes,no,no,yes,no,1053125,1528114,2581239,2581239,40.79920534286054
+2014-11-30,588.0,5880,False,Initiative «Stopp der Überbevölkerung – zur Sicherung der natürlichen Lebensgrundlagen»,Popular initiative,10,Social policy,no,no,no,no,no,no,671099,1920454,2591553,2591553,25.895630920918848
+2014-11-30,589.0,5890,False,Gold-Initiative,Popular initiative,4,Economy,no,no,no,no,no,no,580528,1974137,2554665,2554665,22.72423194430581
+2015-03-08,590.0,5900,False,Initiative für steuerfreie Kinderzulagen,Popular initiative,10,Social policy,no,no,yes,yes,no,no,537795,1650109,2187904,2187904,24.58037464166618
+2015-03-08,591.0,5910,False,Initiative «Energie- statt Mehrwertsteuer»,Popular initiative,6,Public finances,no,no,no,no,yes,yes,175405,2010326,2185731,2185731,8.02500399179954
+2015-06-14,592.0,5920,False,Verfassungsbestimmung zur Fortpflanzungsmedizin und Gentechnologie im Humanbereich,Mandatory referendum,10,Social policy,yes,free vote,no,yes,yes,yes,1377613,846865,2224478,2224478,61.929720141084786
+2015-06-14,593.0,5930,False,Stipendieninitiative,Popular initiative,11,Education and research,no,yes,no,no,yes,no,610284,1611911,2222195,2222195,27.463116423176185
+2015-06-14,594.0,5940,False,Initiative «Millionen-Erbschaften besteuern für unsere AHV»,Popular initiative,6,Public finances,no,yes,no,no,yes,no,657851,1613982,2271833,2271833,28.95683793659129
+2015-06-14,595.0,5950,False,Radio- und Fernsehgesetz (Radio- und Fernsehabgabe),Optional referendum,12,"Culture, religion, media",no,yes,no,yes,yes,no,1128522,1124873,2253395,2253395,50.08096671910606
+2016-02-28,596.0,5960,False,Initiative «gegen die Heiratsstrafe»,Popular initiative,10,Social policy,no,no,yes,yes,no,no,1609152,1664224,3273376,3273376,49.158788968942154
+2016-02-28,597.0,5970,False,«Durchsetzungsinitiative»,Popular initiative,10,Social policy,no,no,yes,no,no,no,1375098,1966965,3342063,3342063,41.145184875329996
+2016-02-28,598.0,5980,False,Initiative «Keine Spekulation mit Nahrungsmitteln!»,Popular initiative,4,Economy,no,yes,no,no,yes,no,1287786,1925937,3213723,3213723,40.07146851175413
+2016-02-28,599.0,5990,False,Sanierung Gotthard-Strassentunnel,Optional referendum,8,Transport and infrastructure,yes,no,yes,yes,no,no,1883859,1420390,3304249,3304249,57.01322751402815
+2016-06-05,600.0,6000,False,Initiative «Pro Service public»,Popular initiative,8,Transport and infrastructure,no,no,no,no,no,no,784303,1637707,2422010,2422010,32.38231881784138
+2016-06-05,601.0,6010,False,Initiative «Für ein bedingungsloses Grundeinkommen»,Popular initiative,10,Social policy,no,no,no,no,yes,no,568660,1897528,2466188,2466188,23.058258332292592
+2016-06-05,602.0,6020,False,Initiative «Für eine faire Verkehrsfinanzierung»,Popular initiative,8,Transport and infrastructure,no,no,yes,no,no,no,709974,1719661,2429635,2429635,29.22142626361573
+2016-06-05,603.0,6030,False,Fortpflanzungsmedizingesetz,Optional referendum,10,Social policy,yes,free vote,no,yes,free vote,yes,1490417,897318,2387735,2387735,62.419699003448876
+2016-06-05,604.0,6040,False,Asylgesetz,Optional referendum,10,Social policy,yes,yes,no,yes,yes,yes,1616597,804086,2420683,2420683,66.78268075580321
+2016-09-25,605.0,6050,False,Initiative «Grüne Wirtschaft»,Popular initiative,9,Environment and living space,no,yes,no,no,yes,yes,819770,1430273,2250043,2250043,36.43352593705987
+2016-09-25,606.0,6060,False,Initiative «AHVplus: für eine starke AHV»,Popular initiative,10,Social policy,no,yes,no,no,yes,no,921375,1348032,2269407,2269407,40.59981307892326
+2016-09-25,607.0,6070,False,Nachrichtendienstgesetz,Optional referendum,3,Security policy,yes,no,yes,yes,no,free vote,1459068,768065,2227133,2227133,65.5132854661127
+2016-11-27,608.0,6080,False,Atomausstiegsinitiative,Popular initiative,7,Energy,no,yes,no,no,yes,yes,1099409,1300860,2400269,2400269,45.803574516023
+2017-02-12,609.0,6090,False,Erleichterte Einbürgerung der dritten Ausländergeneration,Mandatory referendum,1,State organisation,yes,yes,no,yes,yes,yes,1499627,982844,2482471,2482471,60.40864122884013
+2017-02-12,610.0,6100,False,Fonds für die Nationalstrassen und den Agglomerationsverkehr (NAF),Mandatory referendum,8,Transport and infrastructure,yes,no,yes,yes,no,yes,1503746,923783,2427529,2427529,61.9455421541823
+2017-02-12,611.0,6110,False,Unternehmenssteuerreform III,Optional referendum,6,Public finances,yes,no,yes,yes,no,yes,989311,1428162,2417473,2417473,40.923352608281455
+2017-05-21,612.0,6120,False,Energiegesetz,Optional referendum,7,Energy,yes,yes,no,yes,yes,yes,1322263,949053,2271316,2271316,58.21572163450616
+2017-09-24,613.0,6130,False,Bundesbeschluss über die Ernährungssicherheit,Direct counter-proposal,5,Agriculture,yes,yes,yes,yes,yes,yes,1943180,524919,2468099,2468099,78.73184989743118
+2017-09-24,614.0,6140,False,Zusatzfinanzierung der AHV durch eine Erhöhung der Mehrwertsteuer,Mandatory referendum,10,Social policy,no,yes,no,yes,yes,yes,1254795,1257156,2511951,2511951,49.953004656539875
+2017-09-24,615.0,6150,False,Reform der Altersvorsorge 2020,Optional referendum,10,Social policy,no,yes,no,yes,yes,yes,1186203,1320952,2507155,2507155,47.31271102105773
+2018-03-04,616.0,6160,False,Neue Finanzordnung 2021,Mandatory referendum,6,Public finances,yes,yes,yes,yes,yes,yes,2358086,445464,2803550,2803550,84.1107167698097
+2018-03-04,617.0,6170,False,Initiative «Abschaffung der Billag-Gebühren»,Popular initiative,12,"Culture, religion, media",no,no,yes,no,no,no,833837,2098302,2932139,2932139,28.437840088754317
+2018-06-10,618.0,6180,False,Vollgeld-Initiative,Popular initiative,1,State organisation,no,no,no,no,free vote,no,442387,1379540,1821927,1821927,24.281269227581568
+2018-06-10,619.0,6190,False,Geldspielgesetz,Optional referendum,4,Economy,no,yes,free vote,yes,no,no,1326207,492024,1818231,1818231,72.9394119889057
+2018-09-23,620.0,6200,False,Bundesbeschluss über die Velowege sowie die Fuss- und Wanderwege,Direct counter-proposal,8,Transport and infrastructure,yes,yes,no,yes,yes,yes,1475000,529253,2004253,2004253,73.59350341498802
+2018-09-23,621.0,6210,False,Fair-Food-Initiative,Popular initiative,5,Agriculture,no,yes,no,no,yes,free vote,774821,1227326,2002147,2002147,38.69950608022288
+2018-09-23,622.0,6220,False,Initiative «Für Ernährungssouveränität»,Popular initiative,5,Agriculture,no,yes,no,no,yes,no,628301,1358894,1987195,1987195,31.61748092160055
+2018-11-25,623.0,6230,False,Hornkuh-Initiative,Popular initiative,5,Agriculture,no,yes,no,no,yes,yes,1144845,1384027,2528872,2528872,45.2709745688987
+2018-11-25,624.0,6240,False,Selbstbestimmungsinitiative,Popular initiative,1,State organisation,no,no,yes,no,no,no,872288,1713501,2585789,2585789,33.73392028506579
+2018-11-25,625.0,6250,False,Gesetzliche Grundlage für die Überwachung von Versicherten,Optional referendum,10,Social policy,yes,no,yes,yes,no,no,1667849,909172,2577021,2577021,64.72003914597514
+2019-02-10,626.0,6260,False,Zersiedelungsinitiative,Popular initiative,9,Environment and living space,no,yes,no,no,yes,no,737241,1291513,2028754,2028754,36.339595633576074
+2019-05-19,627.0,6270,False,Steuerreform und AHV-Finanzierung (STAF),Optional referendum,6,Public finances,yes,yes,free vote,yes,no,no,1541147,780457,2321604,2321604,66.38285426799747
+2019-05-19,628.0,6280,False,Umsetzung der EU-Waffenrichtlinie,Optional referendum,3,Security policy,yes,yes,no,yes,yes,yes,1501880,854274,2356154,2356154,63.74286230866064
+2020-02-09,629.0,6290,False,Initiative «Mehr bezahlbare Wohnungen»,Popular initiative,9,Environment and living space,no,yes,no,no,yes,no,963740,1280331,2244071,2244071,42.946056519602095
+2020-02-09,630.0,6300,False,Verbot der Diskriminierung aufgrund der sexuellen Orientierung,Optional referendum,10,Social policy,yes,yes,no,yes,yes,yes,1414160,827235,2241395,2241395,63.092850657737706
+2020-09-27,631.0,6310,False,Begrenzungsinitiative,Popular initiative,2,Foreign policy,no,no,yes,no,no,no,1233995,1988349,3222344,3222344,38.29494926674495
+2020-09-27,632.0,6320,False,Jagdgesetz,Optional referendum,5,Agriculture,yes,no,yes,yes,no,no,1531027,1654105,3185132,3185132,48.06792936682059
+2020-09-27,633.0,6330,False,Erhöhung der steuerlichen Kinderabzüge,Optional referendum,6,Public finances,yes,no,yes,yes,no,no,1164451,2003235,3167686,3167686,36.76030389375715
+2020-09-27,634.0,6340,False,Vaterschaftsurlaub,Optional referendum,10,Social policy,no,yes,no,yes,yes,yes,1933310,1270705,3204015,3204015,60.34022936846426
+2020-09-27,635.0,6350,False,Beschaffung neuer Kampfflugzeuge,Optional referendum,3,Security policy,yes,no,yes,yes,no,yes,1605839,1597324,3203163,3203163,50.13291549633909
+2020-11-29,636.0,6360,False,Konzernverantwortungsinitiative,Popular initiative,4,Economy,no,yes,no,no,yes,yes,1299129,1261680,2560809,2560809,50.731194712295995
+2020-11-29,637.0,6370,False,«Kriegsgeschäfte-Initiative»,Popular initiative,3,Security policy,no,yes,no,no,yes,no,1081684,1460650,2542334,2542334,42.546888017074075
+2021-03-07,638.0,6380,False,Initiative für ein Verhüllungsverbot,Popular initiative,1,State organisation,no,no,yes,no,no,no,1427344,1360750,2788094,2788094,51.19425672161699
+2021-03-07,639.0,6390,False,Gesetz über elektronische Identifizierungsdienste,Optional referendum,1,State organisation,yes,no,yes,yes,no,no,984574,1778196,2762770,2762770,35.637204689496414
+2021-03-07,640.0,6400,False,Freihandelsabkommen mit Indonesien,Optional referendum,2,Foreign policy,yes,no,yes,yes,no,yes,1408462,1318688,2727150,2727150,51.645930733549676
+2021-06-13,641.0,6410,False,Trinkwasserinitiative,Popular initiative,9,Environment and living space,no,yes,no,no,yes,yes,1276117,1970332,3246449,3246449,39.308087082224304
+2021-06-13,642.0,6420,False,Pestizidinitiative,Popular initiative,9,Environment and living space,no,yes,no,no,yes,free vote,1280026,1965161,3245187,3245187,39.443828660721245
+2021-06-13,643.0,6430,False,Covid-19-Gesetz,Optional referendum,10,Social policy,yes,yes,free vote,yes,yes,yes,1936344,1280128,3216472,3216472,60.20086604204855
+2021-06-13,644.0,6440,False,CO2-Gesetz,Optional referendum,9,Environment and living space,yes,yes,no,yes,yes,yes,1568032,1671210,3239242,3239242,48.4073743178188
+2021-06-13,645.0,6450,False,Gesetz über polizeiliche Massnahmen gegen Terrorismus,Optional referendum,3,Security policy,yes,no,yes,yes,no,no,1811795,1390383,3202178,3202178,56.58008393037489
+2021-09-26,646.0,6460,False,«99%-Initiative»,Popular initiative,6,Public finances,no,yes,no,no,yes,no,987045,1823262,2810307,2810307,35.12231937649516
+2021-09-26,647.0,6470,False,Ehe für alle,Optional referendum,10,Social policy,yes,yes,no,yes,yes,yes,1828642,1024307,2852949,2852949,64.09655412697528
+2021-11-28,648.0,6480,False,Pflegeinitiative,Popular initiative,10,Social policy,no,yes,no,free vote,yes,yes,2161272,1382824,3544096,3544096,60.98232102064955
+2021-11-28,649.0,6490,False,Justizinitiative,Popular initiative,1,State organisation,no,no,no,no,no,no,1094989,2335148,3430137,3430137,31.922602508296315
+2021-11-28,650.0,6500,False,Änderung des Covid-19-Gesetzes (2. Revision),Optional referendum,10,Social policy,yes,yes,no,yes,yes,yes,2222594,1361084,3583678,3583678,62.01991361947139
+2022-02-13,651.0,6510,False,Initiative für ein Verbot von Tier- und Menschenversuchen,Popular initiative,11,Education and research,no,no,no,no,no,no,499485,1895061,2394546,2394546,20.859277708592778
+2022-02-13,652.0,6520,False,Initiative «Kinder und Jugendliche ohne Tabakwerbung»,Popular initiative,10,Social policy,no,yes,no,no,yes,yes,1371177,1049107,2420284,2420284,56.65355801220022
+2022-02-13,653.0,6530,False,Gesetz über die Stempelabgaben,Optional referendum,6,Public finances,yes,no,yes,yes,no,yes,883251,1480165,2363416,2363416,37.37179573972589
+2022-02-13,654.0,6540,False,Medienpaket,Optional referendum,12,"Culture, religion, media",no,yes,no,yes,yes,yes,1084802,1303644,2388446,2388446,45.41873670160431
+2022-05-15,655.0,6550,False,Änderung des Filmgesetzes,Optional referendum,12,"Culture, religion, media",no,yes,no,yes,yes,yes,1255038,893370,2148408,2148408,58.41711630193148
+2022-05-15,656.0,6560,False,Widerspruchsregelung bei der Organspende,Optional referendum,10,Social policy,yes,yes,no,yes,yes,yes,1319276,872119,2191395,2191395,60.20256503277592
+2022-05-15,657.0,6570,False,Beteiligung an der europäischen Grenz- und Küstenwache Frontex,Optional referendum,2,Foreign policy,yes,no,yes,yes,no,yes,1523005,607673,2130678,2130678,71.47982942518766
+2022-09-25,658.0,6580,False,Massentierhaltungsinitiative,Popular initiative,5,Agriculture,no,yes,no,no,yes,yes,1062703,1799088,2861791,2861791,37.134193237731196
+2022-09-25,659.0,6590,False,Erhöhung der Mehrwertsteuer zugunsten der AHV,Mandatory referendum,10,Social policy,yes,no,yes,yes,no,yes,1570813,1281447,2852260,2852260,55.07257402901559
+2022-09-25,660.0,6600,False,AHV-Gesetz (AHV 21),Optional referendum,10,Social policy,yes,no,yes,yes,no,yes,1442591,1411396,2853987,2853987,50.54651615441836
+2022-09-25,661.0,6610,False,Verrechnungssteuergesetz,Optional referendum,6,Public finances,yes,no,yes,yes,no,yes,1316230,1426457,2742687,2742687,47.990528995835106
+2023-06-18,662.0,6620,False,OECD-Mindeststeuer für Unternehmen,Mandatory referendum,6,Public finances,yes,no,yes,yes,free vote,yes,1803309,495239,2298548,2298548,78.45426765070819
+2023-06-18,663.0,6630,False,Klimagesetz,Optional referendum,9,Environment and living space,yes,yes,no,yes,yes,yes,1380974,957077,2338051,2338051,59.06517864665912
+2023-06-18,664.0,6640,False,Änderung des Covid-19-Gesetzes (5. Revision),Optional referendum,10,Social policy,yes,yes,no,yes,yes,yes,1438216,883778,2321994,2321994,61.938833605943856
+2024-03-03,665.0,6650,False,Initiative für eine 13. AHV-Rente,Popular initiative,10,Social policy,no,yes,no,no,yes,no,1884096,1350525,3234621,3234621,58.24781326776769
+2024-03-03,666.0,6660,False,Renteninitiative,Popular initiative,10,Social policy,yes,no,yes,no,no,no,808578,2393930,3202508,3202508,25.248274165123085
+2024-06-09,667.0,6670,False,Prämien-Entlastungs-Initiative,Popular initiative,10,Social policy,no,yes,no,no,yes,no,1117095,1391645,2508740,2508740,44.52812965871314
+2024-06-09,668.0,6680,False,Initiative für eine Kostenbremse im Gesundheitswesen,Popular initiative,10,Social policy,no,no,no,yes,no,no,927386,1563769,2491155,2491155,37.22714965548109
+2024-06-09,669.0,6690,False,Initiative «Für Freiheit und körperliche Unversehrtheit»,Popular initiative,1,State organisation,no,no,yes,no,no,no,655106,1838740,2493846,2493846,26.268903532936676
+2024-06-09,670.0,6700,False,Stromgesetz (Mantelerlass Energie),Optional referendum,7,Energy,yes,yes,no,yes,yes,yes,1717607,781811,2499418,2499418,68.7202780807372
+2024-09-22,671.0,6710,False,Biodiversitäts-Initiative,Popular initiative,9,Environment and living space,no,yes,no,no,yes,yes,926059,1579467,2505526,2505526,36.96066215237838
+2024-09-22,672.0,6720,False,Reform der beruflichen Vorsorge,Optional referendum,10,Social policy,yes,no,yes,yes,no,yes,810569,1655513,2466082,2466082,32.868696174741956
+2024-11-24,673.0,6730,False,Ausbau des Autobahnnetzes,Optional referendum,8,Transport and infrastructure,yes,no,yes,yes,no,no,1181560,1316505,2498065,2498065,47.29900943330138
+2024-11-24,674.0,6740,False,Bedingungen für Untermiete,Optional referendum,9,Environment and living space,yes,no,yes,yes,no,no,1196643,1274818,2471461,2471461,48.41844560767902
+2024-11-24,675.0,6750,False,Kündigung wegen Eigenbedarfs (Mietrecht),Optional referendum,9,Environment and living space,yes,no,yes,yes,no,yes,1141693,1331134,2472827,2472827,46.16954602970608
+2024-11-24,676.0,6760,False,Einheitliche Finanzierung ambulanter und stationärer Leistungen (EFAS),Optional referendum,10,Social policy,yes,no,yes,yes,free vote,yes,1302687,1140884,2443571,2443571,53.31078982358196
+2025-02-09,677.0,6770,False,«Umweltverantwortungsinitiative»,Popular initiative,9,Environment and living space,no,yes,no,no,yes,no,639005,1473529,2112534,2112534,30.248270560379147
+2025-09-28,678.0,6780,False,Kantonale Besteuerung von Zweitliegenschaften,Mandatory referendum,9,Environment and living space,yes,no,yes,yes,no,free vote,1579379,1156598,2735977,2735977,57.72632591575149
+2025-09-28,679.0,6790,False,E-ID-Gesetz,Optional referendum,1,State organisation,yes,yes,no,yes,yes,yes,1384586,1363362,2747948,2747948,50.38617906889068
+2025-11-30,680.0,6800,False,«Service-Citoyen-Initiative»,Popular initiative,3,Security policy,no,no,no,no,no,yes,379638,2014886,2394524,2394524,15.85442451192805
+2025-11-30,681.0,6810,False,«Initiative für eine Zukunft»,Popular initiative,6,Public finances,no,yes,no,no,yes,no,520173,1874301,2394474,2394474,21.72389426654873
+2026-03-08,682.1,6821,True,Bargeld-Initiative,Popular initiative,4,Economy,no,no,yes,no,no,no,1381191,1646845,3028036,3081025,45.61342731724458
+2026-03-08,682.2,6822,True,Bundesbeschluss über Währung und Bargeldversorgung,Direct counter-proposal,4,Economy,yes,yes,yes,yes,yes,no,2169303,785762,2955065,3081025,73.40965427156425
+2026-03-08,682.3,6823,True,Stichfrage zu Bargeld-Initiative und Gegenentwurf,Tie-break question,4,Economy,prefer counter-proposal,prefer counter-proposal,prefer initiative,prefer counter-proposal,prefer counter-proposal,prefer counter-proposal,1098341,1841208,2939549,3081025,37.36426914468852
+2026-03-08,683.0,6830,True,SRG-Initiative «200 Franken sind genug!»,Popular initiative,12,"Culture, religion, media",no,no,yes,no,no,no,1188459,1934819,3123278,3123278,38.05165598451371
+2026-03-08,684.0,6840,True,Klimafonds-Initiative,Popular initiative,9,Environment and living space,no,yes,no,no,yes,no,897355,2165868,3063223,3063223,29.29447186835565
+2026-03-08,685.0,6850,True,Gesetz über die Individualbesteuerung,Optional referendum,6,Public finances,yes,yes,no,no,yes,yes,1662477,1401322,3063799,3063799,54.26194734054029
+2026-06-14,686.0,6860,True,«Nachhaltigkeitsinitiative»,Popular initiative,10,Social policy,no,no,yes,no,no,no,1492857,1809246,3302103,3302103,45.20928026775664
+2026-06-14,687.0,6870,True,Zivildienstgesetz,Optional referendum,3,Security policy,yes,no,yes,yes,no,no,1690622,1532160,3222782,3222782,52.45846600856031
+2026-09-27,688.0,6880,True,Neutralitätsinitiative,Popular initiative,2,Foreign policy,no,no,yes,no,no,no,789082,1854861,2643943,2643943,29.844894538195415
+2026-09-27,689.0,6890,True,Ernährungsinitiative,Popular initiative,5,Agriculture,no,no,no,no,free vote,no,722943,1908512,2631455,2631455,27.473127984328062

@@ -1,0 +1,200 @@
+# Data dictionary
+
+This document explains the two tables in `data/processed/`, for someone who has never seen them. Both are built by `code/02_clean.py`. Every number below was read from the files themselves.
+
+## Some terms first
+
+- **Ballot measure:** one question put to the Swiss people, such as a popular initiative or a law. Several measures are often voted on the same day.
+- **Voting day:** a date on which one or more ballot measures were voted on.
+- **FSO:** the Swiss Federal Statistical Office, the source of the vote counts.
+- **Swissvotes:** a public database (Année Politique Suisse, University of Bern) describing each ballot measure: its type, its policy area, and what the parties recommended.
+- **Yes-share:** of the people who voted yes or no, the percentage who voted yes. Blank and invalid ballots are left out.
+- **Deviation:** the municipality's yes-share minus the national yes-share. It is measured in percentage points. +5 means the municipality voted 5 points more "yes" than Switzerland as a whole.
+- **Swiss voters abroad:** Swiss citizens living abroad who vote. The national figures include them, but they are not a municipality, so they have no row in `municipal_results.csv`.
+
+## How the two files link
+
+The two files are joined on **`vote_id`**. All 146 values of `vote_id` appear in both files.
+
+- One row in `votes.csv` matches about 2,100 rows in `municipal_results.csv`, one for each municipality.
+- Each row in `municipal_results.csv` matches exactly one row in `votes.csv`.
+- `vote_date`, `national_yes_pct`, `measure_type`, `policy_area` and the six `rec_` columns appear in both files, and they agree, so the municipal file can be used on its own.
+- `vote_id` must be read as a number when joining. The same measure is written `644.0000` in `municipal_results.csv` and `644.0` in `votes.csv`, so a join on the raw text would find no matches.
+- Only `votes.csv` has `fso_vote_id`, `provisional`, `title_de`, `policy_area_code` and the national vote counts.
+
+---
+
+## 1. `data/processed/municipal_results.csv`
+
+**One row is** one municipality's result on one ballot measure.
+
+**Number of rows:** 307,168, with 21 columns. It covers 146 ballot measures on 52 voting days, from 07.03.2010 to 27.09.2026, and 2,105 municipalities.
+
+**Why not 146 × 2,105 = 307,330 rows?** Two very small municipalities in the canton of Bern are not listed for every measure: Jaberg only from 04.03.2018 and Rüti bei Lyssach only from 07.03.2021. That accounts for the 162 rows that are absent. Depending on the measure, there are 2,103, 2,104 or 2,105 municipalities (70, 22 and 54 measures, respectively).
+
+**Things to know when reading it**
+
+- **Municipal boundaries are those of 1 January 2026, for every vote.** The FSO has already added together municipalities that merged later. A 2012 result for a municipality formed in 2022 is the sum of its former parts.
+- **Moutier appears in the canton of Jura throughout**, although it only moved there from Bern on 1 January 2026.
+- **Results that the FSO still marks as provisional (the 10 measures of 2026) are included.** This file has no column saying so: use `provisional` in `votes.csv`.
+- **Very small municipalities can have extreme values.** The smallest row has only 6 yes and no votes, and `deviation` ranges from -69.4 to 62.2.
+- **The national yes-share includes Swiss voters abroad**, so adding up this file's yes votes gives slightly less than the national total.
+
+### Columns
+
+| Column | What it means | Unit | How it was calculated | Example | Missing |
+|---|---|---|---|---|---|
+| `vote_date` | The day the vote took place. | Date (YYYY-MM-DD) | Not computed. From the FSO file for that voting day. | 2021-06-13 | 0 |
+| `vote_id` | The Swissvotes number of the ballot measure. It identifies the question voted on, and links this file to `votes.csv`. | Identifier | FSO measure number ÷ 10 (FSO 6440 becomes 644.0; FSO 5521 becomes 552.1). | 644.0000 | 0 |
+| `canton_id` | Number of the canton (1 to 26). | Identifier | Not computed. From the FSO file. | 22 | 0 |
+| `canton_name` | Name of the canton. | Text | Not computed. From the FSO file. | Vaud | 0 |
+| `municipality_id` | Official FSO number of the municipality. It is the municipality's identifier across all votes. | Identifier | Not computed. From the FSO file. | 5586 | 0 |
+| `municipality_name` | Name of the municipality in 2026. | Text | Not computed. From the FSO file. | Lausanne | 0 |
+| `yes_votes` | How many people in the municipality voted yes. | Votes | Not computed. From the FSO file. | 21961 | 0 |
+| `no_votes` | How many people in the municipality voted no. | Votes | Not computed. From the FSO file. | 10469 | 0 |
+| `yes_no_votes` | Total of yes and no votes. Blank and invalid ballots are not included. | Votes | `yes_votes + no_votes` | 32430 | 0 |
+| `eligible_voters` | How many people in the municipality were entitled to vote. | People | Not computed. From the FSO file. | 66236 | 0 |
+| `yes_pct` | The municipality's yes-share: of those who voted yes or no, the percentage who voted yes. | % (0 to 100) | `100 × yes_votes / yes_no_votes`, rounded to 4 decimals. | 67.7182 | 0 |
+| `national_yes_pct` | The yes-share of Switzerland as a whole on this measure, including Swiss voters abroad. | % (0 to 100) | `100 × national_yes_votes / national_yes_no_votes` (see `votes.csv`), rounded to 4 decimals. It reproduces the FSO's published figure. | 48.4074 | 0 |
+| `deviation` | **The project's target variable.** How far the municipality's yes-share is above (positive) or below (negative) the national yes-share. | Percentage points | `yes_pct − national_yes_pct`, computed before rounding, then rounded to 4 decimals. Subtracting the rounded columns can differ by up to 0.0001. | 19.3108 | 0 |
+| `measure_type` | The legal type of the ballot measure. | Category | Swissvotes `rechtsform`, code replaced by its name. | Optional referendum | 0 |
+| `policy_area` | The main policy area of the measure. | Category | Swissvotes `d1e1` (first listed domain, top level), code replaced by its English name. | Environment and living space | 0 |
+| `rec_fdp` | What the FDP (The Liberals) recommended. | Category | Swissvotes `p-fdp`, code replaced by its name. | yes | 0 |
+| `rec_sp` | What the SP (Social Democrats) recommended. | Category | Swissvotes `p-sps`, code replaced by its name. | yes | 0 |
+| `rec_svp` | What the SVP (Swiss People's Party) recommended. | Category | Swissvotes `p-svp`, code replaced by its name. | no | 0 |
+| `rec_centre` | What the Centre recommended: the CVP for votes before it became Die Mitte on 1.1.2021, Die Mitte afterwards. | Category | Swissvotes `p-cvp` or `p-mitte`, whichever party existed on that date, code replaced by its name. | yes | 0 |
+| `rec_greens` | What the Green Party recommended. | Category | Swissvotes `p-gps`, code replaced by its name. | yes | 2,103 |
+| `rec_glp` | What the Green Liberals recommended. | Category | Swissvotes `p-glp`, code replaced by its name. | yes | 0 |
+
+The examples come from the first row shown below (Lausanne, CO2 Act). The only missing values are in `rec_greens`: 2,103 rows, which are all the municipalities on a single measure (see the note on missing recommendations in section 3).
+
+### Three example rows
+
+The rows are shown vertically, because the table has 21 columns. All three are for the same ballot measure.
+
+| Column | Row 1: Lausanne | Row 2: Zürich | Row 3: Muotathal |
+|---|---|---|---|
+| `vote_date` | 2021-06-13 | 2021-06-13 | 2021-06-13 |
+| `vote_id` | 644.0000 | 644.0000 | 644.0000 |
+| `canton_id` | 22 | 1 | 5 |
+| `canton_name` | Vaud | Zürich | Schwyz |
+| `municipality_id` | 5586 | 261 | 1367 |
+| `municipality_name` | Lausanne | Zürich | Muotathal |
+| `yes_votes` | 21961 | 100558 | 362 |
+| `no_votes` | 10469 | 38492 | 1751 |
+| `yes_no_votes` | 32430 | 139050 | 2113 |
+| `eligible_voters` | 66236 | 234017 | 2668 |
+| `yes_pct` | 67.7182 | 72.3179 | 17.1320 |
+| `national_yes_pct` | 48.4074 | 48.4074 | 48.4074 |
+| `deviation` | 19.3108 | 23.9105 | -31.2753 |
+| `measure_type` | Optional referendum | Optional referendum | Optional referendum |
+| `policy_area` | Environment and living space | Environment and living space | Environment and living space |
+| `rec_fdp` | yes | yes | yes |
+| `rec_sp` | yes | yes | yes |
+| `rec_svp` | no | no | no |
+| `rec_centre` | yes | yes | yes |
+| `rec_greens` | yes | yes | yes |
+| `rec_glp` | yes | yes | yes |
+
+**Row 1 in a sentence.** In this row, Lausanne (canton of Vaud) voted 67.7% yes on the CO2 Act (*CO2-Gesetz*, vote 644) on 13 June 2021, which is 19.3 percentage points above the national yes-share of 48.4%. Of the 66,236 people entitled to vote there, 21,961 voted yes and 10,469 voted no.
+
+---
+
+## 2. `data/processed/votes.csv`
+
+**One row is** one federal ballot measure, with its national result and its description from Swissvotes.
+
+**Number of rows:** 146, with 19 columns. 92 measures are from votes up to 2020 (the project's training period) and 54 are from 2021 to 2026 (its test period). 10 measures, all from 2026, are still provisional.
+
+**Things to know when reading it**
+
+- One voting day usually has several rows, one per measure.
+- `title_de` is not an identifier: two different measures are both called "Asylgesetz" (votes 571 in 2013 and 604 in 2016). Use `vote_id` instead.
+- `vote_id` has decimals only on the two counter-proposal days: 552.1 to 552.3 (28.11.2010) and 682.1 to 682.3 (08.03.2026).
+
+### Columns
+
+| Column | What it means | Unit | How it was calculated | Example | Missing |
+|---|---|---|---|---|---|
+| `vote_date` | The day the vote took place. | Date (YYYY-MM-DD) | Not computed. From the FSO file for that voting day. | 2021-06-13 | 0 |
+| `vote_id` | The Swissvotes number of the ballot measure. It links this file to `municipal_results.csv`. | Identifier | `fso_vote_id` ÷ 10. | 644.0 | 0 |
+| `fso_vote_id` | The FSO's number for the same ballot measure. | Identifier | Not computed. From the FSO file. | 6440 | 0 |
+| `provisional` | `True` if the FSO still marks the result as provisional, meaning counted but not yet officially validated. This applies to the 10 measures of 2026. | True / False | Not computed. From the FSO file (`provisorisch`). | False | 0 |
+| `title_de` | Short title of the measure, in German. | Text | Swissvotes `titel_kurz_d`. | CO2-Gesetz | 0 |
+| `measure_type` | The legal type of the ballot measure. | Category | Swissvotes `rechtsform`, code replaced by its name. | Optional referendum | 0 |
+| `policy_area_code` | The Swissvotes number of the main policy area (1 to 12). | Code | Swissvotes `d1e1`. | 9 | 0 |
+| `policy_area` | The main policy area, in words. | Category | `policy_area_code` replaced by its English name. | Environment and living space | 0 |
+| `rec_fdp` | What the FDP (The Liberals) recommended. | Category | Swissvotes `p-fdp`, code replaced by its name. | yes | 0 |
+| `rec_sp` | What the SP (Social Democrats) recommended. | Category | Swissvotes `p-sps`, code replaced by its name. | yes | 0 |
+| `rec_svp` | What the SVP (Swiss People's Party) recommended. | Category | Swissvotes `p-svp`, code replaced by its name. | no | 0 |
+| `rec_centre` | What the Centre recommended: the CVP before 1.1.2021, Die Mitte afterwards. | Category | Swissvotes `p-cvp` or `p-mitte`, whichever party existed on that date, code replaced by its name. | yes | 0 |
+| `rec_greens` | What the Green Party recommended. | Category | Swissvotes `p-gps`, code replaced by its name. | yes | 1 |
+| `rec_glp` | What the Green Liberals recommended. | Category | Swissvotes `p-glp`, code replaced by its name. | yes | 0 |
+| `national_yes_votes` | Yes votes in the whole country, including Swiss voters abroad. | Votes | Not computed. From the FSO file. | 1568032 | 0 |
+| `national_no_votes` | No votes in the whole country, including Swiss voters abroad. | Votes | Not computed. From the FSO file. | 1671210 | 0 |
+| `national_yes_no_votes` | Total of national yes and no votes. | Votes | `national_yes_votes + national_no_votes` | 3239242 | 0 |
+| `national_valid_votes` | Valid ballots in the whole country. It equals `national_yes_no_votes`, except on the two counter-proposal days (6 measures), where a voter could leave one of the three questions empty. | Ballots | Not computed. From the FSO file. | 3239242 | 0 |
+| `national_yes_pct` | The national yes-share, including Swiss voters abroad. | % (0 to 100) | `100 × national_yes_votes / national_yes_no_votes`. It reproduces the FSO's published figure. | 48.4073743178188 | 0 |
+
+The examples come from the first row shown below (CO2 Act). The only missing value is in `rec_greens`, on one measure (see section 3).
+
+### Three example rows
+
+The three rows show an ordinary measure, a tie-break question and a provisional measure.
+
+| Column | Row 1: CO2 Act | Row 2: tie-break question, 2010 | Row 3: counter-proposal, 2026 (provisional) |
+|---|---|---|---|
+| `vote_date` | 2021-06-13 | 2010-11-28 | 2026-03-08 |
+| `vote_id` | 644.0 | 552.3 | 682.2 |
+| `fso_vote_id` | 6440 | 5523 | 6822 |
+| `provisional` | False | False | True |
+| `title_de` | CO2-Gesetz | Stichfrage zu Ausschaffungsinitiative und Gegenentwurf | Bundesbeschluss über Währung und Bargeldversorgung |
+| `measure_type` | Optional referendum | Tie-break question | Direct counter-proposal |
+| `policy_area_code` | 9 | 10 | 4 |
+| `policy_area` | Environment and living space | Social policy | Economy |
+| `rec_fdp` | yes | prefer counter-proposal | yes |
+| `rec_sp` | yes | prefer counter-proposal | yes |
+| `rec_svp` | no | prefer initiative | yes |
+| `rec_centre` | yes | prefer counter-proposal | yes |
+| `rec_greens` | yes | (empty) | yes |
+| `rec_glp` | yes | prefer counter-proposal | no |
+| `national_yes_votes` | 1568032 | 1252761 | 2169303 |
+| `national_no_votes` | 1671210 | 1271365 | 785762 |
+| `national_yes_no_votes` | 3239242 | 2524126 | 2955065 |
+| `national_valid_votes` | 3239242 | 2674627 | 3081025 |
+| `national_yes_pct` | 48.4073743178188 | 49.63147640014801 | 73.40965427156425 |
+
+**Row 1 in a sentence.** In this row, the Swiss voted on the CO2 Act (*CO2-Gesetz*, vote 644), an optional referendum in the area "Environment and living space", on 13 June 2021. Nationally, 1,568,032 voted yes and 1,671,210 voted no, a yes-share of 48.4%, so the measure did not reach a majority of the votes. The FDP, SP, Centre, Greens and Green Liberals recommended yes, and the SVP recommended no.
+
+---
+
+## 3. Category values
+
+**`measure_type`** (number of measures in brackets):
+
+| Value | Meaning |
+|---|---|
+| Mandatory referendum (10) | A constitutional change proposed by Parliament, which must go to a vote. |
+| Optional referendum (53) | A law passed by Parliament, put to a vote because opponents collected enough signatures. |
+| Popular initiative (73) | A constitutional change proposed by citizens who collected signatures. |
+| Direct counter-proposal (8) | Parliament's alternative to a popular initiative. |
+| Tie-break question (2) | If both an initiative and its counter-proposal were accepted, which of the two should apply. |
+
+**`policy_area`** (`policy_area_code` and number of measures in brackets): State organisation (1; 11), Foreign policy (2; 6), Security policy (3; 9), Economy (4; 13), Agriculture (5; 8), Public finances (6; 15), Energy (7; 3), Transport and infrastructure (8; 8), Environment and living space (9; 19), Social policy (10; 44), Education and research (11; 4), Culture, religion, media (12; 6).
+
+**`rec_` columns (party recommendations):**
+
+| Value | Meaning |
+|---|---|
+| yes | The party recommended voting yes. |
+| no | The party recommended voting no. |
+| free vote | The party left the choice to its voters. |
+| prefer counter-proposal | On a tie-break question, the party preferred the counter-proposal. |
+| prefer initiative | On a tie-break question, the party preferred the initiative. |
+| (empty) | The recommendation is unknown. |
+
+The cleaning script also has labels for "none" and "blank ballot", but neither value occurs in these data.
+
+**The one missing recommendation:** Swissvotes records the Greens' position on the tie-break question of 28.11.2010 (vote 552.3) as unknown. That gives 1 empty value in `votes.csv` and 2,103 in `municipal_results.csv`.
+
+**Tie-break questions:** the FSO still reports "yes" and "no" counts for these. The data indicate that "yes" stands for preferring the initiative: across municipalities, the yes-share on the tie-break question correlates at 0.98 (2010) and 0.92 (2026) with the yes-share on the initiative itself. This is inferred from the data, and I did not find it stated in the FSO documentation.

@@ -1,0 +1,7 @@
+Predicting the map before the vote: Swiss municipalities in federal referendums
+
+Question. In every federal vote, each municipality's yes-share differs from the national one. If Switzerland votes 52% yes and Lausanne 61%, Lausanne's "gap" is +9 points, and this gap changes a lot from one vote to the next. Before any results are known, can I predict each municipality's gap, and does knowing what is voted on (topic, party recommendations) improve on simply using its average gap in past votes? If it doesn't, that would show that a municipality's gap depends mainly on who lives there, not on what is being voted on.
+
+Data. 146 federal votes (2010–2026) in about 2,100 municipalities, 307,168 rows (FSO, opendata.swiss); topics and party recommendations (Swissvotes, CC BY 4.0); municipal profile: age, foreign residents, party shares, language region, urban or rural (FSO). All downloaded; the vote data is cleaned and merged.
+
+Method. Benchmark: each municipality's average past gap. Then a linear regression weighted by number of voters, using the municipal profile and combinations such as a party's local strength × its recommendation, with ridge regularisation; a small neural network if clear patterns remain in the errors. Training on votes up to 2020, testing on 2021–2026, measured by the average absolute error in points. Once the national result is known, the predicted gaps also give each municipality's yes-share.
