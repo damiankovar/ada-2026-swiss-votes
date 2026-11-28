@@ -198,3 +198,49 @@ The cleaning script also has labels for "none" and "blank ballot", but neither v
 **The one missing recommendation:** Swissvotes records the Greens' position on the tie-break question of 28.11.2010 (vote 552.3) as unknown. That gives 1 empty value in `votes.csv` and 2,103 in `municipal_results.csv`.
 
 **Tie-break questions:** the FSO still reports "yes" and "no" counts for these. The data indicate that "yes" stands for preferring the initiative: across municipalities, the yes-share on the tie-break question correlates at 0.98 (2010) and 0.92 (2026) with the yes-share on the initiative itself. This is inferred from the data, and I did not find it stated in the FSO documentation.
+
+---
+
+## 4. Tables added in phase 2
+
+All three are built by `code/02_clean.py` (sections 9 to 13).
+
+### 4.1 `data/processed/municipal_profile.csv`
+
+**One row is** one municipality, in the municipal structure of 1 January 2026 (2,105 rows, the same municipalities as in `municipal_results.csv`). All values describe the municipality in **2019** (regional portraits 2021 edition, FSO), so they are known before every vote in the test period.
+
+**How it was built**
+
+- The regional portraits use the structure of 1 January 2021 (2,172 municipalities). Each of them was followed through the FSO list of municipality changes to the 2026 municipality that contains it. 35 municipalities of 2026 are combinations of 97 municipalities of 2021.
+- When municipalities were combined, every share is an average of the parts **weighted by their 2019 population**. For `urban_rural` and `language_region`, the value of the part with the most residents is used (the parts differ for `urban_rural` in 12 cases, for `language_region` in none).
+- 5 tiny municipalities of Bern (Meienried, Hellsau, Deisswil bei Münchenbuchsee, Oberhünigen, Niedermuhlern; 1,166 residents) are left out: they never have their own row in the vote results, because their votes are counted with another municipality.
+- **Missing party shares.** If a party had no list in a canton in 2019, the FSO leaves its share empty for the whole canton ("not applicable"); it is set to 0 here (801 values). The six cantons with a single National Council seat are flagged (`single_seat_canton`), because there the "party shares" are the result of one race between candidates. 6 tiny Bern municipalities had no party data at all and got the canton median (5 of them are then left out, see above; the sixth is Rüti bei Lyssach, which is excluded from modelling anyway).
+- The FSO notes that the 2019 values for Verzasca, Lavertezzo and Cugnasco-Gerra (Ticino) are only approximate, because of territory changes in October 2020.
+
+| Column | What it means | Unit | Source |
+|---|---|---|---|
+| `municipality_id`, `municipality_name`, `canton_id` | As in `municipal_results.csv` (2026). | | FSO vote results |
+| `population_2019` | Residents at the end of 2019. Used as the weight when combining municipalities. | People | Portraits `Ind_01_01` |
+| `share_age_0_19` | Share of residents aged 0 to 19. | % | `Ind_01_04` |
+| `share_age_65_plus` | Share of residents aged 65 or over. (The share aged 20 to 64 is left out: the three shares sum to 100.) | % | `Ind_01_06` |
+| `share_foreign` | Share of residents without Swiss citizenship. | % | `Ind_01_08` |
+| `party_fdp`, `party_sp`, `party_svp`, `party_glp`, `party_greens` | Party's share of the vote, National Council election 2019. | % | `Ind_14_01`, `_03`, `_04`, `_06`, `_09` |
+| `party_centre` | CVP + BDP, which merged into Die Mitte in 2021. Matches `rec_centre`. | % | `Ind_14_02` + `Ind_14_07` |
+| `urban_rural` | urban / intermediate / rural (FSO urban-rural typology 2012). | Category | Spatial classifications `STALAN2012` |
+| `language_region` | German / French / Italian / Romansh. **Each municipality gets one language region**, even where two languages are spoken (e.g. Biel/Bienne, Fribourg); this is the FSO's own assignment. | Category | `SPRGEB2016` |
+| `n_parts_2021` | Number of 2021 municipalities combined into this one (1 = no merger). | Count | |
+| `single_seat_canton` | 1 if the canton elected a single National Council seat in 2019 (UR, OW, NW, GL, AR, AI; 65 municipalities). | 0/1 | |
+
+### 4.2 `data/processed/national_party_shares_2019.csv`
+
+Six rows: national share of FDP 15.1, Centre (CVP + BDP) 13.8, SP 16.8, SVP 25.6, GLP 7.8, Greens 13.2 (%), from the "CH" row of the regional portraits. Used in phase 3 to centre the party shares.
+
+### 4.3 `data/processed/model_table.csv`
+
+**One row is** one municipality's result on one ballot measure, ready for modelling: 302,960 rows, 144 measures, 2,105 municipalities, no missing values.
+
+- It is `municipal_results.csv` **without the 2 tie-break questions** (552.3 of 28.11.2010 and 682.3 of 08.03.2026; 4,208 rows), because they are not yes/no questions.
+- The `rec_` columns are numbers here: **yes = +1, no = −1, anything else = 0** (after removing the tie-breaks, the only other value is "free vote": SP 3, SVP 3, Centre 2, Greens 7, GLP 4 measures).
+- All columns of `municipal_profile.csv` are added (except name and canton, already present).
+- `exclude_from_model` = 1 for Rüti bei Lyssach (422) and Jaberg (868), 128 rows: they have their own results only from 2021 and 2018, so their history is incomplete. They are kept in the file but must be left out of model fitting and evaluation.
+- Names (`canton_name`, `municipality_name`) are left out to keep the file small; they are in `municipal_profile.csv`.

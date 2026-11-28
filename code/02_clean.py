@@ -1,11 +1,19 @@
-"""Stage 2: build the municipal results table with the deviation and join Swissvotes.
+"""Stage 2: build the municipal results table with the deviation, join Swissvotes,
+build the municipal profile and join everything into the table used for modelling.
 
 Input  (from 01_get_data.py):
     data/raw/fso_votes/*.json               FSO results, one file per voting day
     data/raw/swissvotes/swissvotes_dataset.csv
+    data/raw/fso_regional_portraits/ts-x-21.03.01.csv      regional portraits 2021 (data of 2019)
+    data/raw/fso_spatial_classifications/municipality_classifications_2021_01_01.csv
+    data/raw/fso_municipality_list/municipality_changes_2010_2026.csv
 Output:
     data/processed/votes.csv                one row per ballot measure (national result + Swissvotes info)
     data/processed/municipal_results.csv    one row per (ballot measure, municipality), with the deviation
+    data/processed/municipal_profile.csv    one row per municipality (2026 structure), profile as of 2019
+    data/processed/national_party_shares_2019.csv   national party shares, 2019 National Council election
+    data/processed/model_table.csv          results + numeric recommendations + profile, tie-break
+                                            questions removed; the input of 03_model.ipynb
 
 deviation = municipal yes-share - national yes-share, in percentage points.
 yes-share = yes votes / (yes + no votes) * 100, as the FSO computes it.
@@ -30,7 +38,8 @@ import json
 
 import pandas as pd
 
-from helpers import FSO_VOTES_DIR, PROCESSED_DIR, SWISSVOTES_DIR
+from helpers import (FSO_VOTES_DIR, MUNICIPALITY_LIST_DIR, PROCESSED_DIR, REGIONAL_PORTRAITS_DIR,
+                     SPATIAL_CLASSIFICATIONS_DIR, SWISSVOTES_DIR)
 
 ABROAD_UNIT_MIN_ID = 9000  # FSO numbers of real municipalities are all below this
 
@@ -330,3 +339,205 @@ results.to_csv(PROCESSED_DIR / "municipal_results.csv", index=False, date_format
 for name in ["votes.csv", "municipal_results.csv"]:
     print(f"Saved data/processed/{name} ({(PROCESSED_DIR / name).stat().st_size / 1e6:.1f} MB)")
 print(f"municipal_results: {len(results)} rows = {results['vote_id'].nunique()} measures x ~{per_vote.median():.0f} municipalities.")
+
+# =====================================================================================
+# Phase 2: municipal profile and the table used for modelling
+# =====================================================================================
+
+# --- 9. Ballot measures used in the analysis -------------------------------------------
+
+# Tie-break questions ("Stichfrage": initiative or counter-proposal, if both are
+# accepted) are not yes/no questions, so a "yes-share" has no clear meaning there.
+# They are removed from the analysis tables (votes.csv and municipal_results.csv keep them).
+is_tie_break = votes["measure_type"] == "Tie-break question"
+print(f"\nTie-break questions removed from the analysis: {is_tie_break.sum()} measures "
+      f"({'; '.join(votes.loc[is_tie_break, 'vote_date'].dt.strftime('%d.%m.%Y') + ' ' + votes.loc[is_tie_break, 'vote_id'].astype(str) + ' ' + votes.loc[is_tie_break, 'title_de'])}).")
+analysis_votes = votes.loc[~is_tie_break].copy()
+
+# Party recommendations as numbers: yes = +1, no = -1, anything else = 0
+# (free vote, no recommendation, blank ballot, party did not exist, unknown).
+REC_TO_NUMBER = {"yes": 1, "no": -1}
+print("Recommendations recoded to 0 (not yes or no), number of measures:")
+for column in PARTIES.values():
+    other = analysis_votes[column].fillna("missing")
+    other = other[~other.isin(REC_TO_NUMBER)]
+    print(f"   {column}: {len(other)} {({k: int(v) for k, v in other.value_counts().items()})}")
+    analysis_votes[column] = analysis_votes[column].map(REC_TO_NUMBER).fillna(0).astype(int)
+
+# --- 10. Municipal profile, 2019 data, municipal structure of 1 January 2021 -------------
+
+# Codes confirmed in the labels file (ts-x-21.03.01_labels.ods, sheet INDICATORS).
+# Only the shares under 20 and 65+ are used: the three age shares sum to 100%.
+# Party shares: 2019 National Council election, % of votes.
+PROFILE_INDICATORS = {
+    "Ind_01_01": "population",          # residents, 2019
+    "Ind_01_04": "share_age_0_19",      # % aged 0-19
+    "Ind_01_06": "share_age_65_plus",   # % aged 65+
+    "Ind_01_08": "share_foreign",       # % foreign nationals
+    "Ind_14_01": "party_fdp",
+    "Ind_14_02": "party_cvp",
+    "Ind_14_07": "party_bdp",
+    "Ind_14_03": "party_sp",
+    "Ind_14_04": "party_svp",
+    "Ind_14_06": "party_glp",
+    "Ind_14_09": "party_greens",
+}
+portraits = pd.read_csv(REGIONAL_PORTRAITS_DIR / "ts-x-21.03.01.csv", sep=";", dtype=str)
+portraits = portraits[portraits["INDICATORS"].isin(PROFILE_INDICATORS)].copy()
+portraits["VALUE"] = pd.to_numeric(portraits["VALUE"])
+assert (portraits["PERIOD_REF"] == "2019").all(), "a profile indicator is not from 2019"
+# A value is missing exactly when its status is not "A" (normal value).
+assert (portraits["VALUE"].isna() == (portraits["STATUS"] != "A")).all()
+
+national_rows = portraits[portraits["CODE_REGION"] == "CH"].set_index("INDICATORS")["VALUE"].rename(PROFILE_INDICATORS)
+portraits = portraits[portraits["CODE_REGION"] != "CH"]
+profile = portraits.pivot(index="CODE_REGION", columns="INDICATORS", values="VALUE").rename(columns=PROFILE_INDICATORS)
+profile.index = profile.index.astype(int)
+profile.index.name = "municipality_id_2021"
+status = portraits.pivot(index="CODE_REGION", columns="INDICATORS", values="STATUS").rename(columns=PROFILE_INDICATORS)
+print(f"\nRegional portraits: {len(profile)} municipalities (structure of 1 Jan 2021).")
+print("Missing values per variable (status M = not applicable, Q = confidential):")
+for column in profile.columns:
+    counts = status[column].value_counts()
+    print(f"   {column}: {profile[column].isna().sum()} missing (M: {counts.get('M', 0)}, Q: {counts.get('Q', 0)})")
+
+# Language region and urban/rural, from the FSO spatial classifications (same 2021 structure).
+spatial = pd.read_csv(SPATIAL_CLASSIFICATIONS_DIR / "municipality_classifications_2021_01_01.csv")
+spatial = spatial.set_index("BfsCode")
+assert set(spatial.index) == set(profile.index), "portraits and spatial classifications list different municipalities"
+URBAN_RURAL = {1: "urban", 2: "intermediate", 3: "rural"}          # STALAN2012
+LANGUAGE_REGION = {1: "German", 2: "French", 3: "Italian", 4: "Romansh"}  # SPRGEB2016
+profile["canton_2021"] = spatial["CantonId"]
+profile["urban_rural"] = spatial["STALAN2012"].map(URBAN_RURAL)
+profile["language_region"] = spatial["SPRGEB2016"].map(LANGUAGE_REGION)
+assert profile[["urban_rural", "language_region"]].notna().all().all()
+
+# Missing party shares. All of them have status M and follow one of two patterns:
+# (a) the party had no list in that canton in 2019, so it is missing for every
+#     municipality of the canton (e.g. the six cantons with one seat, elected by
+#     majority vote). Its share of the vote there was 0, so we set 0.
+# (b) a few tiny municipalities have no party data at all; they get the canton median.
+party_columns = [c for c in profile.columns if c.startswith("party_")]
+set_to_zero = 0
+for column in party_columns:
+    canton_all_missing = profile.groupby("canton_2021")[column].transform(lambda x: x.isna().all())
+    set_to_zero += (canton_all_missing & profile[column].isna()).sum()
+    profile.loc[canton_all_missing, column] = 0.0
+still_missing = profile[party_columns].isna()
+no_party_data = still_missing.all(axis=1)
+assert (still_missing.any(axis=1) == no_party_data).all(), "a municipality has some but not all party shares missing"
+names_2021 = spatial["Name"]
+print(f"Party shares set to 0 because the party had no list in the canton: {set_to_zero} values.")
+print(f"Municipalities without any party data, given the canton median: {no_party_data.sum()} "
+      f"({', '.join(names_2021[no_party_data[no_party_data].index] + ' (' + no_party_data[no_party_data].index.astype(str) + ')')}).")
+for column in party_columns:
+    profile[column] = profile[column].fillna(profile.groupby("canton_2021")[column].transform("median"))
+assert profile.notna().all().all(), "missing values left in the profile"
+
+# Centre = CVP + BDP in 2019. They merged into Die Mitte in 2021; rec_centre also
+# follows CVP until 2020 and Die Mitte afterwards.
+profile["party_centre"] = profile["party_cvp"] + profile["party_bdp"]
+profile = profile.drop(columns=["party_cvp", "party_bdp"])
+national_rows["party_centre"] = national_rows["party_cvp"] + national_rows["party_bdp"]
+
+# The FSO notes that the 2019 values of Verzasca, Lavertezzo and Cugnasco-Gerra (TI)
+# are only approximate, because of territory changes in October 2020.
+print("Note: FSO says the values for Verzasca (5399), Lavertezzo (5112) and Cugnasco-Gerra (5138) are approximate.")
+
+# --- 11. Map the profile to the municipal structure of 2026 ------------------------------
+
+# The vote results use the structure of 1 Jan 2026, the profile that of 1 Jan 2021.
+# The FSO list of municipality changes gives, for every change, the old number
+# (InitialCode) and the number of the municipality it became part of (TerminalCode).
+# We apply the changes after 1 Jan 2021 in date order, so a municipality that
+# merged twice is followed to its current number. Changes that keep the number
+# (e.g. a new district, Moutier changing canton) need nothing.
+changes = pd.read_csv(MUNICIPALITY_LIST_DIR / "municipality_changes_2010_2026.csv")
+changes["date"] = pd.to_datetime(changes["MutationDate"], format="%d.%m.%Y")
+later = changes[(changes["date"] > "2021-01-01") & (changes["InitialCode"] != changes["TerminalCode"])]
+assert later.groupby("InitialCode")["TerminalCode"].nunique().max() == 1, "a municipality was split"
+profile["municipality_id"] = profile.index
+for date, step in later.groupby("date"):
+    profile["municipality_id"] = profile["municipality_id"].replace(dict(zip(step["InitialCode"], step["TerminalCode"])))
+
+current_ids = set(results["municipality_id"])
+assert current_ids <= set(profile["municipality_id"]), "a municipality of the results has no profile"
+# A few tiny municipalities still exist but never have their own row in the vote
+# results: their votes are counted together with another municipality. With no
+# result to attach to, they are dropped from the profile (and reported).
+no_results = ~profile["municipality_id"].isin(current_ids)
+population_2021_total = profile["population"].sum()
+print(f"\nDropped {no_results.sum()} municipalities from the profile because they have no own row in any vote result "
+      f"(counted with another municipality): "
+      f"{', '.join(names_2021[profile.index[no_results]] + ' (' + profile.index[no_results].astype(str) + ')')}; "
+      f"{profile.loc[no_results, 'population'].sum():,.0f} residents in total.")
+dropped_population = profile.loc[no_results, "population"].sum()
+profile = profile[~no_results]
+
+# Combine merged municipalities: shares are averages weighted by 2019 population;
+# for language region and urban/rural, the category of the part with most residents.
+share_columns = [c for c in profile.columns if c.startswith(("share_", "party_"))]
+weighted_sums = profile[share_columns].mul(profile["population"], axis=0).groupby(profile["municipality_id"]).sum()
+population = profile.groupby("municipality_id")["population"].sum()
+municipal_profile = weighted_sums.div(population, axis=0)
+municipal_profile.insert(0, "population_2019", population)
+largest_part = profile.sort_values("population").groupby("municipality_id").last()
+municipal_profile["urban_rural"] = largest_part["urban_rural"]
+municipal_profile["language_region"] = largest_part["language_region"]
+municipal_profile["n_parts_2021"] = profile.groupby("municipality_id").size()
+
+assert municipal_profile["population_2019"].sum() == profile["population"].sum(), "population lost when combining"
+assert municipal_profile["population_2019"].sum() + dropped_population == population_2021_total
+merged = municipal_profile["n_parts_2021"] > 1
+mixed = profile.groupby("municipality_id")[["urban_rural", "language_region"]].nunique()
+print(f"\nMunicipal structure: {len(profile)} municipalities (2021) -> {len(municipal_profile)} (2026). "
+      f"{merged.sum()} current municipalities are combinations of {municipal_profile.loc[merged, 'n_parts_2021'].sum()} "
+      f"municipalities of 2021. Population before and after: {profile['population'].sum():,.0f} (equal).")
+print(f"   Parts with different categories (largest part used): urban/rural in {(mixed['urban_rural'] > 1).sum()}, "
+      f"language region in {(mixed['language_region'] > 1).sum()} current municipalities.")
+
+# Canton and name as in the results (2026 structure); flag the single-seat cantons,
+# where party shares reflect one candidate race rather than party lists.
+names = results.drop_duplicates("municipality_id").set_index("municipality_id")[["municipality_name", "canton_id"]]
+municipal_profile = names.join(municipal_profile, validate="one_to_one")
+SINGLE_SEAT_CANTONS = {4: "Uri", 6: "Obwalden", 7: "Nidwalden", 8: "Glarus", 15: "Appenzell A.Rh.", 16: "Appenzell I.Rh."}
+municipal_profile["single_seat_canton"] = municipal_profile["canton_id"].isin(SINGLE_SEAT_CANTONS).astype(int)
+print(f"Single-seat cantons (one National Council seat in 2019): {municipal_profile['single_seat_canton'].sum()} municipalities flagged.")
+assert municipal_profile.notna().all().all()
+
+# --- 12. Model table: results + numeric recommendations + profile -------------------------
+
+# Rüti bei Lyssach and Jaberg have their own results only for part of the period
+# (before that they were counted together with another municipality), so their
+# history of gaps is incomplete. They stay in the table but are marked for exclusion.
+EXCLUDED_FROM_MODEL = {422: "Rüti bei Lyssach", 868: "Jaberg"}
+
+model_table = results[~results["vote_id"].isin(votes.loc[is_tie_break, "vote_id"])].drop(
+    columns=["canton_name", "municipality_name"] + list(PARTIES.values()))
+removed_rows = len(results) - len(model_table)
+model_table = model_table.merge(analysis_votes[["vote_id"] + list(PARTIES.values())], on="vote_id", validate="many_to_one")
+model_table = model_table.merge(municipal_profile.drop(columns=["municipality_name", "canton_id"]),
+                                left_on="municipality_id", right_index=True, how="left", validate="many_to_one")
+model_table["exclude_from_model"] = model_table["municipality_id"].isin(EXCLUDED_FROM_MODEL).astype(int)
+
+assert len(model_table) == len(results) - removed_rows
+assert not model_table.duplicated(["vote_id", "municipality_id"]).any(), "duplicated (vote, municipality) rows"
+assert model_table.notna().all().all(), "missing values in the model table"
+excluded = model_table["exclude_from_model"] == 1
+print(f"\nModel table: {len(model_table)} rows ({removed_rows} tie-break rows removed from {len(results)}), "
+      f"{model_table['vote_id'].nunique()} measures, {model_table['municipality_id'].nunique()} municipalities, "
+      f"no missing values, no duplicates.")
+print(f"Marked exclude_from_model: {excluded.sum()} rows of {', '.join(f'{n} ({i})' for i, n in EXCLUDED_FROM_MODEL.items())}.")
+print(f"Train (up to 2020): {(model_table['vote_date'] <= '2020-12-31').sum()} rows, "
+      f"test (2021-2026): {(model_table['vote_date'] >= '2021-01-01').sum()} rows (before exclusions).")
+
+# --- 13. Save ---------------------------------------------------------------------------
+
+national_shares = national_rows[["party_fdp", "party_centre", "party_sp", "party_svp", "party_glp", "party_greens"]]
+national_shares.rename_axis("party").reset_index(name="national_share_2019").to_csv(
+    PROCESSED_DIR / "national_party_shares_2019.csv", index=False)
+municipal_profile.rename_axis("municipality_id").reset_index().to_csv(
+    PROCESSED_DIR / "municipal_profile.csv", index=False, float_format="%.4f")
+model_table.to_csv(PROCESSED_DIR / "model_table.csv", index=False, date_format="%Y-%m-%d", float_format="%.4f")
+for name in ["municipal_profile.csv", "national_party_shares_2019.csv", "model_table.csv"]:
+    print(f"Saved data/processed/{name} ({(PROCESSED_DIR / name).stat().st_size / 1e6:.1f} MB)")
