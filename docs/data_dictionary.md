@@ -229,7 +229,7 @@ All three are built by `code/02_clean.py` (sections 9 to 13).
 | `urban_rural` | urban / intermediate / rural (FSO urban-rural typology 2012). | Category | Spatial classifications `STALAN2012` |
 | `language_region` | German / French / Italian / Romansh. **Each municipality gets one language region**, even where two languages are spoken (e.g. Biel/Bienne, Fribourg); this is the FSO's own assignment. | Category | `SPRGEB2016` |
 | `n_parts_2021` | Number of 2021 municipalities combined into this one (1 = no merger). | Count | |
-| `single_seat_canton` | 1 if the canton elected a single National Council seat in 2019 (UR, OW, NW, GL, AR, AI; 65 municipalities). | 0/1 | |
+| `single_seat_canton` | 1 if the canton elected a single National Council seat in 2019 (UR, OW, NW, GL, AR, AI; 65 municipalities). These municipalities are excluded from modelling (see `exclude_from_model` in 4.3). | 0/1 | |
 
 ### 4.2 `data/processed/national_party_shares_2019.csv`
 
@@ -242,5 +242,7 @@ Six rows: national share of FDP 15.1, Centre (CVP + BDP) 13.8, SP 16.8, SVP 25.6
 - It is `municipal_results.csv` **without the 2 tie-break questions** (552.3 of 28.11.2010 and 682.3 of 08.03.2026; 4,208 rows), because they are not yes/no questions.
 - The `rec_` columns are numbers here: **yes = +1, no = −1, anything else = 0** (after removing the tie-breaks, the only other value is "free vote": SP 3, SVP 3, Centre 2, Greens 7, GLP 4 measures).
 - All columns of `municipal_profile.csv` are added (except name and canton, already present).
-- `exclude_from_model` = 1 for Rüti bei Lyssach (422) and Jaberg (868), 128 rows: they have their own results only from 2021 and 2018, so their history is incomplete. They are kept in the file but must be left out of model fitting and evaluation.
+- `exclude_from_model` = 1 marks rows that are kept in the file but must be left out of model fitting and evaluation (9,488 rows, 3.13% of rows, 3.05% of yes + no votes):
+  - Rüti bei Lyssach (422) and Jaberg (868), 128 rows: they have their own results only from 2021 and 2018, so their history is incomplete.
+  - The 65 municipalities of the six single-seat cantons (UR, OW, NW, GL, AR, AI), 9,360 rows, 3.04% of yes + no votes. With one seat elected by majority vote, their 2019 "party shares" show which candidates ran, not how much support each party has (in Glarus, for example, SVP and FDP had no candidate, so their share is 0, while the Centre gets about 62% from the BDP seat). Used in the party × recommendation interactions, these values would be misleading.
 - Names (`canton_name`, `municipality_name`) are left out to keep the file small; they are in `municipal_profile.csv`.

@@ -518,7 +518,12 @@ removed_rows = len(results) - len(model_table)
 model_table = model_table.merge(analysis_votes[["vote_id"] + list(PARTIES.values())], on="vote_id", validate="many_to_one")
 model_table = model_table.merge(municipal_profile.drop(columns=["municipality_name", "canton_id"]),
                                 left_on="municipality_id", right_index=True, how="left", validate="many_to_one")
-model_table["exclude_from_model"] = model_table["municipality_id"].isin(EXCLUDED_FROM_MODEL).astype(int)
+# Single-seat cantons are also excluded: there the 2019 "party shares" show who ran
+# in one race between candidates, not party support (e.g. Glarus: SVP 0%, Centre
+# about 62%), which would distort the party x recommendation interactions.
+partial_history = model_table["municipality_id"].isin(EXCLUDED_FROM_MODEL)
+single_seat = model_table["single_seat_canton"] == 1
+model_table["exclude_from_model"] = (partial_history | single_seat).astype(int)
 
 assert len(model_table) == len(results) - removed_rows
 assert not model_table.duplicated(["vote_id", "municipality_id"]).any(), "duplicated (vote, municipality) rows"
@@ -527,7 +532,12 @@ excluded = model_table["exclude_from_model"] == 1
 print(f"\nModel table: {len(model_table)} rows ({removed_rows} tie-break rows removed from {len(results)}), "
       f"{model_table['vote_id'].nunique()} measures, {model_table['municipality_id'].nunique()} municipalities, "
       f"no missing values, no duplicates.")
-print(f"Marked exclude_from_model: {excluded.sum()} rows of {', '.join(f'{n} ({i})' for i, n in EXCLUDED_FROM_MODEL.items())}.")
+voters_total = model_table["yes_no_votes"].sum()
+for label, mask in [(f"incomplete history ({', '.join(f'{n} ({i})' for i, n in EXCLUDED_FROM_MODEL.items())})", partial_history),
+                    (f"single-seat cantons ({model_table.loc[single_seat, 'municipality_id'].nunique()} municipalities)", single_seat),
+                    ("total", excluded)]:
+    print(f"Marked exclude_from_model, {label}: {mask.sum()} rows ({100 * mask.mean():.2f}% of rows), "
+          f"{100 * model_table.loc[mask, 'yes_no_votes'].sum() / voters_total:.2f}% of yes + no votes.")
 print(f"Train (up to 2020): {(model_table['vote_date'] <= '2020-12-31').sum()} rows, "
       f"test (2021-2026): {(model_table['vote_date'] >= '2021-01-01').sum()} rows (before exclusions).")
 

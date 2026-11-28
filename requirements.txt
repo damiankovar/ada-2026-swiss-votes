@@ -4,3 +4,4 @@ requests
 matplotlib
 jupyter
 odfpy
+scikit-learn
