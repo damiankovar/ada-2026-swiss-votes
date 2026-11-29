@@ -4,5 +4,3 @@ __pycache__/
 .DS_Store
 .vscode/
 *.zip
-CLAUDE.md
-docs/ai_use_log.md
