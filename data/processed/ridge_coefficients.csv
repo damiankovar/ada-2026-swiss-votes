@@ -1,0 +1,130 @@
+feature,standardised,per unit
+numeric__benchmark,0.5354968770038964,0.21064888576587035
+numeric__share_age_0_19,0.12912580219298672,0.03870981458281973
+numeric__share_age_65_plus,-0.0548040157427343,-0.012433439636410639
+numeric__share_foreign,0.2442525043138435,0.025115635011840966
+numeric__party_fdp,-0.10600602009020224,-0.012628214517617977
+numeric__party_centre,-0.7278961271431887,-0.05681310560692454
+numeric__party_sp,-0.06194376557837396,-0.010096969787497686
+numeric__party_svp,-0.35778165960977953,-0.02754133576161884
+numeric__party_glp,0.27084984121495875,0.06909427648339253
+numeric__party_greens,-0.05099135726718897,-0.008694979241303755
+numeric__rec_fdp,-0.11082404242124455,-0.11455117952061088
+numeric__rec_centre,0.10386755649497006,0.10449897602810086
+numeric__rec_sp,-0.06728222676673913,-0.06905411673463706
+numeric__rec_svp,0.050242574587475275,0.0522821147427785
+numeric__rec_glp,-0.04467075979732677,-0.04622329529793989
+numeric__rec_greens,-0.17131947770959463,-0.17642569054772422
+numeric__fdp_x_rec,1.9150335812242647,0.2280917943413354
+numeric__centre_x_rec,1.1012820634193998,0.08602806917665073
+numeric__sp_x_rec,2.1316428615438183,0.31965889355977245
+numeric__svp_x_rec,2.368001902494266,0.17134949741928895
+numeric__glp_x_rec,1.5715817542217856,0.385701984426598
+numeric__greens_x_rec,2.6820550537606804,0.44421689607919473
+categories__language_region_French,0.28424659994353646,0.6218585890184404
+categories__language_region_German,-0.4286283346200218,-0.8918364112653586
+categories__language_region_Italian,0.3376027179849054,1.4630917174356513
+categories__language_region_Romansh,-0.020043271696721997,-0.22037644644606222
+categories__urban_rural_intermediate,-0.006819438880276183,-0.01547091690968733
+categories__urban_rural_rural,0.006393122319054646,0.012789225637343065
+categories__urban_rural_urban,-0.0004545298903967782,-0.001088101026702075
+categories__policy_area_Agriculture,0.1417129945645654,0.5472260709802447
+"categories__policy_area_Culture, religion, media",0.0018525147971372123,0.009925083225126625
+categories__policy_area_Economy,0.04904186330623439,0.1506550260231444
+categories__policy_area_Education and research,0.03424218749252191,0.22329658746922365
+categories__policy_area_Energy,0.017915406731941867,0.11682808486586031
+categories__policy_area_Environment and living space,-0.10797923424836424,-0.3658834036373164
+categories__policy_area_Foreign policy,0.0844876165415144,0.4526531323601155
+categories__policy_area_Public finances,-0.06984203957073798,-0.23665701403551972
+categories__policy_area_Security policy,-0.08402871679596978,-0.3244776859243818
+categories__policy_area_Social policy,0.0465532128638423,0.10401314024749403
+categories__policy_area_State organisation,-0.005520430086506812,-0.023201641018142
+categories__policy_area_Transport and infrastructure,-0.07938346560804116,-0.28566190694267507
+categories__measure_type_Direct counter-proposal,-0.0018401095689816736,-0.007105600532269055
+categories__measure_type_Mandatory referendum,-0.012991280019640158,-0.05016595086428735
+categories__measure_type_Optional referendum,-0.02790515420529246,-0.060164237550915295
+categories__measure_type_Popular initiative,0.03368740424705407,0.0676157057285016
+categories__language_x_area_French | Agriculture,0.7175885806305183,4.947926488850812
+"categories__language_x_area_French | Culture, religion, media",0.4796696744650344,4.651927133054232
+categories__language_x_area_French | Economy,-0.018354626007717836,-0.09875805034557278
+categories__language_x_area_French | Education and research,0.12642672307921565,1.4989604808117654
+categories__language_x_area_French | Energy,0.3687572378941822,4.3721178019542055
+categories__language_x_area_French | Environment and living space,-0.1770869658434936,-1.0613554441127693
+categories__language_x_area_French | Foreign policy,-0.36090969162571035,-3.5001703806410465
+categories__language_x_area_French | Public finances,0.021978672209421603,0.13172727474751655
+categories__language_x_area_French | Security policy,-0.4019547318558621,-2.7715637048194806
+categories__language_x_area_French | Social policy,0.1718926167839619,0.6251309790750857
+categories__language_x_area_French | State organisation,0.3018530421566857,2.27583265740003
+categories__language_x_area_French | Transport and infrastructure,-0.1782418833532096,-1.1399362724309137
+categories__language_x_area_German | Agriculture,-0.4023599627216344,-1.9184914227328236
+"categories__language_x_area_German | Culture, religion, media",-0.3051675226082921,-2.033350703599834
+categories__language_x_area_German | Economy,-0.03931224824239954,-0.14759169511103673
+categories__language_x_area_German | Education and research,-0.055897667808043165,-0.4543722009306179
+categories__language_x_area_German | Energy,-0.23432516982747797,-1.904745713427512
+categories__language_x_area_German | Environment and living space,-0.024960282054772846,-0.10390890128369466
+categories__language_x_area_German | Foreign policy,0.1790663255309634,1.193130369500127
+categories__language_x_area_German | Public finances,-0.10349646385896244,-0.43085265714293497
+categories__language_x_area_German | Security policy,0.2921906920896917,1.3931936288702633
+categories__language_x_area_German | Social policy,-0.1356305688239604,-0.35554978600157133
+categories__language_x_area_German | State organisation,-0.26894393792730964,-1.3991200470709975
+categories__language_x_area_German | Transport and infrastructure,0.07310766386477806,0.32403447316224854
+categories__language_x_area_Italian | Agriculture,0.20906624306347996,3.280107577760066
+"categories__language_x_area_Italian | Culture, religion, media",-0.05318578963093433,-1.1788825448666456
+categories__language_x_area_Italian | Economy,0.3706019900348662,4.5100492864164075
+categories__language_x_area_Italian | Education and research,0.024819941232716435,0.673555558629936
+categories__language_x_area_Italian | Energy,-0.023498821482858916,-0.6377034370312262
+categories__language_x_area_Italian | Environment and living space,0.07139187618545764,0.9706893578791643
+categories__language_x_area_Italian | Foreign policy,0.622316804693592,13.793880348892465
+categories__language_x_area_Italian | Public finances,0.0026983377641781893,0.03668831653691148
+categories__language_x_area_Italian | Security policy,-0.39123868037814385,-6.13826958104723
+categories__language_x_area_Italian | Social policy,0.2298546189390418,1.8526945028238415
+categories__language_x_area_Italian | State organisation,0.19421541652309185,3.336801050962538
+categories__language_x_area_Italian | Transport and infrastructure,-0.17345025629771732,-2.5203102591750244
+categories__language_x_area_Romansh | Agriculture,0.15026446913593897,6.121083881700216
+"categories__language_x_area_Romansh | Culture, religion, media",-0.05267888063033705,-3.034296847813583
+categories__language_x_area_Romansh | Economy,-0.019142544166568375,-0.6041359448549768
+categories__language_x_area_Romansh | Education and research,0.03878533337449304,2.7359796150411384
+categories__language_x_area_Romansh | Energy,0.09440153622628199,6.659235754144038
+categories__language_x_area_Romansh | Environment and living space,-0.0555589471402662,-1.9601998237190377
+categories__language_x_area_Romansh | Foreign policy,-0.11328922422479949,-6.525444957131372
+categories__language_x_area_Romansh | Public finances,0.013544027521781353,0.4778528342808028
+categories__language_x_area_Romansh | Security policy,0.007757068281985098,0.31598731159230037
+categories__language_x_area_Romansh | Social policy,-0.06679950580055849,-1.3910044659240794
+categories__language_x_area_Romansh | State organisation,-0.04266893181349191,-1.9039370622260403
+categories__language_x_area_Romansh | Transport and infrastructure,0.04724642524474189,1.7819250245451417
+categories__urban_x_area_intermediate | Agriculture,-0.003131348345083675,-0.022887042196127597
+"categories__urban_x_area_intermediate | Culture, religion, media",-0.00018595218590577376,-0.001912813108098868
+categories__urban_x_area_intermediate | Economy,-0.021814948384143665,-0.12431480291852255
+categories__urban_x_area_intermediate | Education and research,-0.002122190940025576,-0.026693477584628988
+categories__urban_x_area_intermediate | Energy,-0.03446800188977865,-0.4335476221673725
+categories__urban_x_area_intermediate | Environment and living space,-0.018113947377686557,-0.11503096595570471
+categories__urban_x_area_intermediate | Foreign policy,0.004673846690418733,0.04807792482309056
+categories__urban_x_area_intermediate | Public finances,-0.0362742167120144,-0.23035609525974657
+categories__urban_x_area_intermediate | Security policy,0.0030839103973656946,0.022540317976558658
+categories__urban_x_area_intermediate | Social policy,0.052242796410147216,0.20063574162362532
+categories__urban_x_area_intermediate | State organisation,-0.011307043193499093,-0.09038472066237997
+categories__urban_x_area_intermediate | Transport and infrastructure,-0.002188651257737334,-0.014834287188158
+categories__urban_x_area_rural | Agriculture,0.31268610476728814,1.6581303114867665
+"categories__urban_x_area_rural | Culture, religion, media",-0.030230951510333885,-0.22457091307971297
+categories__urban_x_area_rural | Economy,0.14884115435802298,0.6193430624127213
+categories__urban_x_area_rural | Education and research,0.07612028725072695,0.6903836413012251
+categories__urban_x_area_rural | Energy,0.03938145071337445,0.35717560094973216
+categories__urban_x_area_rural | Environment and living space,-0.2539420186692588,-1.1737303948023243
+categories__urban_x_area_rural | Foreign policy,0.2654339660277851,1.9717787610114748
+categories__urban_x_area_rural | Public finances,-0.16625331517682912,-0.7684296213841648
+categories__urban_x_area_rural | Security policy,-0.15786344038562836,-0.837127558876939
+categories__urban_x_area_rural | Social policy,0.09180542955553046,0.2633671464075718
+categories__urban_x_area_rural | State organisation,-0.048860398468104395,-0.28292708400083477
+categories__urban_x_area_rural | Transport and infrastructure,-0.19119718361778593,-0.9416949016719102
+categories__urban_x_area_urban | Agriculture,-0.17256083161735158,-1.363533675221976
+"categories__urban_x_area_urban | Culture, religion, media",0.049338882544677366,0.5490835068615928
+categories__urban_x_area_urban | Economy,-0.09833537677856838,-0.6052270050844134
+categories__urban_x_area_urban | Education and research,-0.04046876622517331,-0.5508348746809658
+categories__urban_x_area_urban | Energy,0.015591331729288215,0.2122192016290014
+categories__urban_x_area_urban | Environment and living space,0.1779143666830696,1.2208619942715748
+categories__urban_x_area_urban | Foreign policy,-0.2272122001846127,-2.5286035119662214
+categories__urban_x_area_urban | Public finances,0.14458432169457336,0.9921486758765055
+categories__urban_x_area_urban | Security policy,0.059950431945161684,0.47371371611490465
+categories__urban_x_area_urban | Social policy,-0.10239495500748788,-0.42329494950980734
+categories__urban_x_area_urban | State organisation,0.07381142039770526,0.6380279021760618
+categories__urban_x_area_urban | Transport and infrastructure,0.1251419103519225,0.9167540520464701
