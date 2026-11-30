@@ -1,0 +1,21 @@
+canton_id,canton,municipalities,benchmark MAE,ridge MAE,improvement
+19,Aargau,196,5.898,4.181,1.717
+20,Thurgau,80,6.68,4.205,2.475
+14,Schaffhausen,26,5.996,4.327,1.669
+17,St. Gallen,75,7.073,4.345,2.728
+1,Zürich,160,7.234,4.581,2.653
+11,Solothurn,104,5.71,4.62,1.09
+13,Basel-Landschaft,86,4.429,4.844,-0.416
+3,Luzern,79,7.149,4.852,2.298
+12,Basel-Stadt,3,9.142,4.866,4.276
+18,Graubünden / Grigioni / Grischun,100,5.563,4.884,0.679
+2,Bern / Berne,327,7.597,5.079,2.517
+5,Schwyz,30,9.763,5.17,4.592
+21,Ticino,100,6.102,5.672,0.43
+9,Zug,11,6.578,5.719,0.858
+25,Genève,45,9.464,6.18,3.284
+10,Fribourg / Freiburg,119,7.236,6.523,0.712
+22,Vaud,300,9.609,7.144,2.465
+23,Valais / Wallis,122,7.462,7.439,0.023
+24,Neuchâtel,24,9.3,7.677,1.623
+26,Jura,51,10.541,8.415,2.126
