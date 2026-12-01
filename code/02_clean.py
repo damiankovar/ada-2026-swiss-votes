@@ -160,6 +160,9 @@ print(f"Counting districts: {districts['district_id'].nunique()} districts in {l
 # to the cantonal and national totals, checked in 2c). We check that every
 # mismatch is such a swap, and report it. Districts are not used further.
 mismatches = compare.loc[~matches]
+# For each mismatch: look at the city's rows for the OTHER measures of the same day.
+# If the districts add up to exactly one of them, the districts were filed under the
+# wrong measure (a swap). Anything else stops the script.
 for _, row in mismatches.iterrows():
     same_day = measures.loc[measures["vote_date"] == measures.loc[measures["fso_vote_id"] == row["fso_vote_id"], "vote_date"].iloc[0], "fso_vote_id"]
     city_rows = units[(units["municipality_id"] == row["municipality_id"]) & units["fso_vote_id"].isin(same_day)]
@@ -213,12 +216,13 @@ is_abroad = units["municipality_id"] >= ABROAD_UNIT_MIN_ID
 abroad_names = units.loc[is_abroad, "municipality_name"].str.lower()
 # Every unit numbered 9000+ must be named as an abroad unit (German, French or Italian).
 assert abroad_names.str.contains("ausland|étranger|estero").all()
-abroad_valid = (units.loc[is_abroad].groupby("fso_vote_id")["valid_votes"].sum()
-                .reindex(measures["fso_vote_id"], fill_value=0) / measures.set_index("fso_vote_id")["national_valid_votes"])
-abroad_per_measure = units.loc[is_abroad].groupby("fso_vote_id").size().reindex(measures["fso_vote_id"], fill_value=0)
-print(f"Swiss abroad: dropped {is_abroad.sum()} rows ({units.loc[is_abroad, 'municipality_id'].nunique()} "
-      f"different abroad units, {abroad_per_measure.min()} to {abroad_per_measure.max()} per measure). "
-      f"They hold {100 * abroad_valid.min():.1f}% to {100 * abroad_valid.max():.1f}% of the valid votes of a measure "
+abroad = units[is_abroad]
+abroad_per_measure = abroad.groupby("fso_vote_id").size()
+abroad_share = abroad.groupby("fso_vote_id")["valid_votes"].sum() / measures.set_index("fso_vote_id")["national_valid_votes"]
+assert abroad_per_measure.index.nunique() == len(measures), "a measure has no abroad unit"
+print(f"Swiss abroad: dropped {len(abroad)} rows ({abroad['municipality_id'].nunique()} different abroad units, "
+      f"{abroad_per_measure.min()} to {abroad_per_measure.max()} per measure). "
+      f"They hold {100 * abroad_share.min():.1f}% to {100 * abroad_share.max():.1f}% of the valid votes of a measure "
       f"(cantons that do not report them separately include them in a municipality).")
 results = units.loc[~is_abroad].copy()
 
@@ -350,8 +354,9 @@ print(f"municipal_results: {len(results)} rows = {results['vote_id'].nunique()} 
 # accepted) are not yes/no questions, so a "yes-share" has no clear meaning there.
 # They are removed from the analysis tables (votes.csv and municipal_results.csv keep them).
 is_tie_break = votes["measure_type"] == "Tie-break question"
-print(f"\nTie-break questions removed from the analysis: {is_tie_break.sum()} measures "
-      f"({'; '.join(votes.loc[is_tie_break, 'vote_date'].dt.strftime('%d.%m.%Y') + ' ' + votes.loc[is_tie_break, 'vote_id'].astype(str) + ' ' + votes.loc[is_tie_break, 'title_de'])}).")
+print(f"\nTie-break questions removed from the analysis: {is_tie_break.sum()} measures")
+for _, row in votes[is_tie_break].iterrows():
+    print(f"   {row['vote_date']:%d.%m.%Y}  {row['vote_id']}  {row['title_de']}")
 analysis_votes = votes.loc[~is_tie_break].copy()
 
 # Party recommendations as numbers: yes = +1, no = -1, anything else = 0
@@ -498,7 +503,7 @@ print(f"   Parts with different categories (largest part used): urban/rural in {
 
 # Canton and name as in the results (2026 structure); flag the single-seat cantons,
 # where party shares reflect one candidate race rather than party lists.
-names = results.drop_duplicates("municipality_id").set_index("municipality_id")[["municipality_name", "canton_id"]]
+names = results.drop_duplicates("municipality_id").set_index("municipality_id")[["municipality_name", "canton_id", "canton_name"]]
 municipal_profile = names.join(municipal_profile, validate="one_to_one")
 SINGLE_SEAT_CANTONS = {4: "Uri", 6: "Obwalden", 7: "Nidwalden", 8: "Glarus", 15: "Appenzell A.Rh.", 16: "Appenzell I.Rh."}
 municipal_profile["single_seat_canton"] = municipal_profile["canton_id"].isin(SINGLE_SEAT_CANTONS).astype(int)
@@ -516,7 +521,7 @@ model_table = results[~results["vote_id"].isin(votes.loc[is_tie_break, "vote_id"
     columns=["canton_name", "municipality_name"] + list(PARTIES.values()))
 removed_rows = len(results) - len(model_table)
 model_table = model_table.merge(analysis_votes[["vote_id"] + list(PARTIES.values())], on="vote_id", validate="many_to_one")
-model_table = model_table.merge(municipal_profile.drop(columns=["municipality_name", "canton_id"]),
+model_table = model_table.merge(municipal_profile.drop(columns=["municipality_name", "canton_id", "canton_name"]),
                                 left_on="municipality_id", right_index=True, how="left", validate="many_to_one")
 # Single-seat cantons are also excluded: there the 2019 "party shares" show who ran
 # in one race between candidates, not party support (e.g. Glarus: SVP 0%, Centre

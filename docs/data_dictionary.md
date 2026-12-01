@@ -219,7 +219,7 @@ All three are built by `code/02_clean.py` (sections 9 to 13).
 
 | Column | What it means | Unit | Source |
 |---|---|---|---|
-| `municipality_id`, `municipality_name`, `canton_id` | As in `municipal_results.csv` (2026). | | FSO vote results |
+| `municipality_id`, `municipality_name`, `canton_id`, `canton_name` | As in `municipal_results.csv` (2026). | | FSO vote results |
 | `population_2019` | Residents at the end of 2019. Used as the weight when combining municipalities. | People | Portraits `Ind_01_01` |
 | `share_age_0_19` | Share of residents aged 0 to 19. | % | `Ind_01_04` |
 | `share_age_65_plus` | Share of residents aged 65 or over. (The share aged 20 to 64 is left out: the three shares sum to 100.) | % | `Ind_01_06` |

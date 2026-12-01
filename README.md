@@ -27,10 +27,12 @@ Each step reads only what the previous steps saved, so any step can be rerun on 
 
 ## Data sources
 
-| Data | Source | Licence / terms |
+Terms as listed in the [opendata.swiss catalogue](https://opendata.swiss/en/terms-of-use) on 30 November 2026 (the category of each file is in brackets).
+
+| Data | Source | Terms of use |
 |---|---|---|
-| Federal vote results by municipality, 2010–2026 | Federal Statistical Office (FSO), via opendata.swiss: [Echtzeitdaten am Abstimmungstag zu eidgenössischen Abstimmungsvorlagen](https://opendata.swiss/de/dataset/echtzeitdaten-am-abstimmungstag-zu-eidgenoessischen-abstimmungsvorlagen); [codebook](https://bfspoku.github.io/wd-poku/codebook_popvotes.html) | opendata.swiss terms "Open use. Must provide the source." |
-| Policy area, type of measure, party recommendations | [Swissvotes dataset](https://swissvotes.ch/page/dataset) (Année Politique Suisse, University of Bern) | CC BY 4.0 |
-| Municipal profile 2019: population, age, foreign residents, party shares in the 2019 National Council election | FSO, [Regional portraits 2021: key figures of all municipalities](https://opendata.swiss/de/dataset/regionalportrats-2021-kennzahlen-aller-gemeinden) | opendata.swiss terms "Open use. Must provide the source." |
-| Language region and urban/rural type (1 January 2021) | FSO, [spatial classifications of municipalities](https://www.agvchapp.bfs.admin.ch) | FSO open government data, source must be cited |
-| Municipality changes (mergers) 2010–2026 | FSO, [historicised list of municipalities](https://www.bfs.admin.ch/bfs/de/home/grundlagen/agvch/historisiertes-gemeindeverzeichnis.html) | FSO open government data, source must be cited |
+| Federal vote results by municipality, 2010–2026 | Federal Statistical Office (FSO), [Real-time data on federal popular votes](https://opendata.swiss/de/dataset/echtzeitdaten-am-abstimmungstag-zu-eidgenoessischen-abstimmungsvorlagen); [codebook](https://bfspoku.github.io/wd-poku/codebook_popvotes.html) | "Open use. Use for commercial purposes requires permission of the data owner." (`terms_ask`): free non-commercial use; citing the source is recommended. |
+| Municipal profile 2019: population, age, foreign residents, party shares in the 2019 National Council election | FSO, [Regional portraits 2021: key data of all communes](https://opendata.swiss/de/dataset/regionalportrats-2021-kennzahlen-aller-gemeinden) | "Open use. Must provide the source." (`terms_by`): the source (author, title, link) must be cited. |
+| Municipality changes (mergers) 2010–2026 | FSO, [Historicised list of municipalities of Switzerland](https://opendata.swiss/de/dataset/historisiertes-gemeindeverzeichnis-der-schweiz) ("Mutationen der Gemeinden") | "Open use." (`terms_open`): citing the source is recommended. |
+| Language region and urban/rural type (1 January 2021) | FSO, same dataset ("Raumgliederungen der Gemeinden"), file for 1 January 2021 | "Open use." (`terms_open`): citing the source is recommended. |
+| Policy area, type of measure, party recommendations | [Swissvotes dataset](https://swissvotes.ch/page/dataset) (Année Politique Suisse, University of Bern) | Creative Commons Attribution 4.0 International (CC BY 4.0): free use, attribution required. |
