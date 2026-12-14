@@ -1,0 +1,3 @@
+difference,estimate (points),"95% interval, low","95% interval, high"
+1 Benchmark minus 3 Ridge + interactions,2.079969653927376,1.5277330788073746,2.649943547804451
+"1 Benchmark minus 3a Ridge, party recommendations only",2.1361974721508146,1.6392553646962547,2.6409944797600553
