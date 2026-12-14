@@ -1,3 +1,5 @@
 difference,estimate (points),"95% interval, low","95% interval, high"
 1 Benchmark minus 3 Ridge + interactions,2.08,1.528,2.65
 "1 Benchmark minus 3a Ridge, party recommendations only",2.136,1.639,2.641
+"1 Benchmark minus 1b Benchmark, same SVP recommendation",1.811,1.273,2.345
+"1b Benchmark, same SVP recommendation minus 3 Ridge + interactions",0.269,-0.025,0.556
