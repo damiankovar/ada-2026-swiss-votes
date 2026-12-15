@@ -5,3 +5,5 @@ difference,estimate (points),"95% interval, low","95% interval, high"
 "1b Benchmark, same SVP recommendation minus 3 Ridge + interactions",0.269,-0.025,0.556
 "1 Benchmark minus 3c Ridge, party recommendations only, cantonal sections",2.119,1.635,2.617
 "3a Ridge, party recommendations only minus 3c Ridge, party recommendations only, cantonal sections",-0.018,-0.065,0.03
+"1 Benchmark minus 1c Benchmark, k most similar earlier votes",2.646,2.044,3.249
+"1c Benchmark, k most similar earlier votes minus 3 Ridge + interactions",-0.566,-0.858,-0.267

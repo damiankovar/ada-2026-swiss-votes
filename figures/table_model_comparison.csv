@@ -2,6 +2,7 @@ model,train MAE weighted,train MAE unweighted,test MAE weighted,test MAE unweigh
 0 Gap = 0 (national result),7.233,7.934,7.455,7.822,25 of 53,10 of 53
 1 Benchmark,7.123,7.763,7.362,7.638,,
 "1b Benchmark, same SVP recommendation",5.747,6.863,5.551,6.343,46 of 53,20 of 53
+"1c Benchmark, k most similar earlier votes",5.189,6.231,4.716,5.588,46 of 53,39 of 53
 2 Linear regression,6.964,7.603,7.421,7.72,24 of 53,8 of 53
 3 Ridge + interactions,4.963,6.084,5.282,6.128,44 of 53,
 "3a Ridge, party recommendations only",5.129,6.242,5.226,6.076,45 of 53,26 of 53
