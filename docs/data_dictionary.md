@@ -246,3 +246,16 @@ Six rows: national share of FDP 15.1, Centre (CVP + BDP) 13.8, SP 16.8, SVP 25.6
   - Rüti bei Lyssach (422) and Jaberg (868), 128 rows: they have their own results only from 2021 and 2018, so their history is incomplete.
   - The 65 municipalities of the six single-seat cantons (UR, OW, NW, GL, AR, AI), 9,360 rows, 3.04% of yes + no votes. With one seat elected by majority vote, their 2019 "party shares" show which candidates ran, not how much support each party has (in Glarus, for example, SVP and FDP had no candidate, so their share is 0, while the Centre gets about 62% from the BDP seat). Used in the party × recommendation interactions, these values would be misleading.
 - Names (`canton_name`, `municipality_name`) are left out to keep the file small; they are in `municipal_profile.csv`.
+
+### 4.4 `data/processed/cantonal_recommendations.csv`
+
+Used only for the extra variant 3c in `03_model.ipynb`. **One row is** a cantonal party section that recommended something different from its national party
+on one ballot measure (935 rows, 121 of the 144 analysed measures). Source: Swissvotes columns `pdev-<party>_<canton>` (codebook: "Abweichende Parole der
+Kantonalsektion"); an empty Swissvotes cell means "same as the national party, or unknown", so some deviations may be missing.
+
+| Column | What it means |
+|---|---|
+| `vote_id` | Swissvotes number of the measure. |
+| `section` | Canton abbreviation (ZH ... JU); for Valais also `VSo` (Oberwallis, German-speaking section) and `VSr` (Valais romand, French-speaking section). |
+| `party` | fdp, sp, svp, centre (CVP sections until 2020, Mitte sections from 2021), greens, glp. |
+| `cantonal_recommendation` | +1 yes, −1 no, 0 no recommendation / blank ballot / free vote (Swissvotes codes 1, 2, 3–5). |

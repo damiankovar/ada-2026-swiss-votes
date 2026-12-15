@@ -17,8 +17,8 @@ pip install -r requirements.txt
 | Step | Command | Time | Produces |
 |---|---|---|---|
 | 1 | `python code/01_get_data.py` | under 1 min (data already present); a few minutes for a full download | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications |
-| 2 | `python code/02_clean.py` | about 40 s | `data/processed/`: `votes.csv`, `municipal_results.csv`, `municipal_profile.csv`, `national_party_shares_2019.csv`, `model_table.csv` |
-| 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | about 6 min | models 0–4, checks and robustness check; `data/processed/`: `predictions.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv` |
+| 2 | `python code/02_clean.py` | about 40 s | `data/processed/`: `votes.csv`, `municipal_results.csv`, `municipal_profile.csv`, `national_party_shares_2019.csv`, `model_table.csv`, `cantonal_recommendations.csv` |
+| 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | about 6 min | models 0–4, checks and robustness check; `data/processed/`: `predictions.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv`, `bootstrap.csv` |
 | 4 | `jupyter nbconvert --to notebook --execute --inplace code/04_figures.ipynb` (or run all cells in Jupyter) | under 1 min | `figures/`: figures a–e (`fig_*.png`) and tables (`table_*.csv`) used in the paper |
 
 Each step reads only what the previous steps saved, so any step can be rerun on its own. Times measured on a laptop. Random seeds are fixed, so the results are the same on every run.

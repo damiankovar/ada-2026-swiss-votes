@@ -556,3 +556,45 @@ municipal_profile.rename_axis("municipality_id").reset_index().to_csv(
 model_table.to_csv(PROCESSED_DIR / "model_table.csv", index=False, date_format="%Y-%m-%d", float_format="%.4f")
 for name in ["municipal_profile.csv", "national_party_shares_2019.csv", "model_table.csv"]:
     print(f"Saved data/processed/{name} ({(PROCESSED_DIR / name).stat().st_size / 1e6:.1f} MB)")
+
+# --- 14. Extra analysis: cantonal party sections with their own recommendation -------------
+
+# Swissvotes records, in columns pdev-<party>_<canton>, the cases where a cantonal party
+# section recommended something different from its national party (codebook 2025, p. 24-26).
+# An empty cell means "same as the national party, or unknown". Valais has two sections
+# per party: VSo (Oberwallis, German-speaking) and VSr (Valais romand, French-speaking).
+# Output: one row per (measure, section, party) with a different recommendation.
+SECTION_CODES = {1: 1, 2: -1, 3: 0, 4: 0, 5: 0}   # yes, no, no recommendation, blank ballot, free vote
+PDEV_PARTIES = {"fdp": "fdp", "sps": "sp", "svp": "svp", "gps": "greens", "glp": "glp", "cvp": "centre", "mitte": "centre"}
+SECTIONS = ["ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL", "SH", "AR", "AI",
+            "SG", "GR", "AG", "TG", "TI", "VD", "VS", "VSo", "VSr", "NE", "GE", "JU"]
+
+sv_sections = pd.read_csv(SWISSVOTES_DIR / "swissvotes_dataset.csv", sep=";", low_memory=False)
+sv_sections["vote_id"] = sv_sections["anr"].round(1)
+sv_sections = sv_sections[sv_sections["vote_id"].isin(analysis_votes["vote_id"])].merge(
+    analysis_votes[["vote_id", "vote_date"]], on="vote_id")
+
+cantonal_rows = []
+for column in sv_sections.columns:
+    if not column.startswith("pdev-") or "_" not in column:
+        continue
+    party_code, section = column[len("pdev-"):].split("_", 1)
+    section = "VSo" if section == "Vso" else section   # one column is spelled "Vso"
+    if party_code not in PDEV_PARTIES or section not in SECTIONS:
+        continue   # other parties, youth parties, women's sections
+    for _, row in sv_sections[sv_sections[column].notna()].iterrows():
+        # Centre: CVP sections until 2020, Mitte sections from 2021, as for the national recommendation.
+        if party_code == "cvp" and row["vote_date"] >= pd.Timestamp("2021-01-01"):
+            continue
+        if party_code == "mitte" and row["vote_date"] < pd.Timestamp("2021-01-01"):
+            continue
+        code = int(float(row[column]))
+        assert code in SECTION_CODES, f"{column}, vote {row['vote_id']}: unexpected code {code}"
+        cantonal_rows.append({"vote_id": row["vote_id"], "section": section, "party": PDEV_PARTIES[party_code],
+                              "cantonal_recommendation": SECTION_CODES[code]})
+cantonal = pd.DataFrame(cantonal_rows)
+assert not cantonal.duplicated(["vote_id", "section", "party"]).any(), "two recommendations for one section"
+cantonal.sort_values(["vote_id", "party", "section"]).to_csv(PROCESSED_DIR / "cantonal_recommendations.csv", index=False)
+print(f"\nCantonal sections with a different recommendation: {len(cantonal)} (measure, section, party) cases "
+      f"on {cantonal['vote_id'].nunique()} of {len(analysis_votes)} measures. "
+      f"Saved data/processed/cantonal_recommendations.csv")
