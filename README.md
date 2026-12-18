@@ -19,10 +19,10 @@ pip install -r requirements.txt
 | 1 | `python code/01_get_data.py` | about 25 s (full download of `data/raw/`); a few seconds if the files are present | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications |
 | 2 | `python code/02_clean.py` | about 20 s | `data/processed/`: `votes.csv`, `municipal_results.csv`, `municipal_profile.csv`, `national_party_shares_2019.csv`, `model_table.csv`, `cantonal_recommendations.csv` |
 | 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | about 8 min | models 0 to 4 and benchmark 1c, assumption checks, robustness check, bootstrap; `data/processed/`: `predictions.csv`, `predictions_knn.csv`, `predictions_exact.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv`, `bootstrap.csv` |
-| 4 | `jupyter nbconvert --to notebook --execute --inplace code/03b_additional.ipynb` | about 2 min | additional versions (1b, 1c-frozen, 3a, 3b, 3c, 3-updated, 3r, 3ar); adds its rows to `model_comparison.csv`, `per_vote_errors.csv` and `bootstrap.csv` |
+| 4 | `jupyter nbconvert --to notebook --execute --inplace code/03b_additional.ipynb` | about 2 min | additional versions (1b, 1c-frozen, 3a, 3b, 3c, 3-updated, 3r, 3ar); adds its rows to `model_comparison.csv`, `per_vote_errors.csv`, `bootstrap.csv` and `robustness.csv`; `robustness_k.csv` (benchmark 1c with other values of k), `robustness_bootstrap.csv` (1c against ridge with the earlier cut-off) |
 | 5 | `jupyter nbconvert --to notebook --execute --inplace code/04_figures.ipynb` | about 20 s | `figures/`: every figure and table listed below |
 
-After running step 3 again, also run step 4, because step 3 writes these three tables without the additional versions.
+After running step 3 again, also run step 4, because step 3 writes these four tables without the additional versions.
 
 Each step reads only what the previous steps saved, so a step can be rerun on its own. Times measured on a laptop. Random seeds are fixed, so the results are the same on every run.
 
@@ -42,7 +42,8 @@ Each step reads only what the previous steps saved, so a step can be rerun on it
 | `fig_f_ridge_error_over_time.png` | ridge's per-vote test error over 2021–2026 |
 | `fig_g_spread_ratio_by_lopsidedness.png` | spread of ridge's predicted gaps relative to the actual gaps, per test vote |
 | `table_model_comparison.csv` | all models and variants: weighted and unweighted MAE, test votes beating the benchmark and ridge, and whether the model was planned in the proposal or added during the analysis |
-| `table_robustness.csv` | models 0–4 with the train/test cut-off one year earlier |
+| `table_robustness.csv` | models 0–4 and 1c with the train/test cut-off one year earlier |
+| `table_robustness_k.csv` | benchmark 1c with k = 5, 10 and 20 |
 | `table_bootstrap.csv` | 95% bootstrap intervals for differences in test error between models |
 | `table_error_by_canton.csv` | test error of benchmark and ridge by canton |
 | `table_error_by_vote_type.csv` | test error of benchmark, ridge and 1c on left–right vs cross-cutting votes |

@@ -1,6 +1,7 @@
 model,test MAE weighted (cut-off 2021),test MAE weighted (cut-off 2020),test MAE unweighted (cut-off 2020),votes better than benchmark (cut-off 2020),votes better than ridge (cut-off 2020)
 0 Gap = 0 (national result),7.455,7.729,8.131,28 of 62,10 of 62
 1 Benchmark,7.362,7.602,7.896,,
+"1c Benchmark, k most similar earlier votes",4.716,4.779,5.685,54 of 62,50 of 62
 2 Linear regression,7.421,7.633,7.962,28 of 62,8 of 62
 3 Ridge + interactions,5.282,5.44,6.289,52 of 62,
 4 Neural network,5.623,5.574,6.496,51 of 62,31 of 62
