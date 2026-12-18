@@ -1,11 +1,12 @@
-"""Small things used by more than one script: folder paths and download settings."""
+# Paths and small functions used in more than one file.
 
 from pathlib import Path
 
-# The repository root is the folder above code/. Building every path from here
-# means the scripts work no matter where the repository is cloned.
-REPO_ROOT = Path(__file__).resolve().parents[1]
+import numpy as np
+import pandas as pd
 
+# all paths start from the repository root (the folder above code/)
+REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = REPO_ROOT / "data" / "raw"
 FSO_VOTES_DIR = RAW_DIR / "fso_votes"
 SWISSVOTES_DIR = RAW_DIR / "swissvotes"
@@ -15,25 +16,16 @@ SPATIAL_CLASSIFICATIONS_DIR = RAW_DIR / "fso_spatial_classifications"
 PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 FIGURES_DIR = REPO_ROOT / "figures"
 
-# opendata.swiss refuses requests that do not say who they come from (it answers
-# "403 Forbidden"), so every request sends this generic, descriptive name.
-HTTP_HEADERS = {"User-Agent": "ada-2026-swiss-votes (student project, HEC Lausanne)"}
-
-
-# --- Evaluation (used in 03_model.ipynb and 04_figures.ipynb) ---------------------------
 
 def weighted_mae(y_true, y_pred, weights=None):
-    """Mean absolute error. With weights (number of yes + no votes), a municipality
-    with 10,000 voters counts 100 times as much as one with 100 voters."""
-    import numpy as np
+    # mean absolute error, optionally weighted (here by number of voters)
     errors = np.abs(np.asarray(y_true) - np.asarray(y_pred))
-    if weights is None:
-        return errors.mean()
-    return np.average(errors, weights=np.asarray(weights))
+    return np.average(errors, weights=weights)
 
 
-def per_vote_mae(table, prediction_column, target_column="deviation", weight_column="yes_no_votes"):
-    """Voter-weighted mean absolute error separately for every vote: one number per vote_id."""
-    return table.groupby("vote_id").apply(
-        lambda vote: weighted_mae(vote[target_column], vote[prediction_column], vote[weight_column]),
-        include_groups=False)
+def per_vote_mae(data, column):
+    # weighted error of one model for each vote separately
+    errors = {}
+    for vote_id, vote in data.groupby("vote_id"):
+        errors[vote_id] = weighted_mae(vote["deviation"], vote[column], vote["yes_no_votes"])
+    return pd.Series(errors).rename_axis("vote_id")
