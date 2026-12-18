@@ -29,6 +29,7 @@ for path in sorted(FSO_VOTES_DIR.glob("*.json")):
             "national_yes_votes": vote["resultat"]["jaStimmenAbsolut"],
             "national_no_votes": vote["resultat"]["neinStimmenAbsolut"],
             "national_valid_votes": vote["resultat"]["gueltigeStimmen"],
+            "published_yes_pct": vote["resultat"]["jaStimmenInProzent"],
         })
         for canton in vote["kantone"]:
             for town in canton["gemeinden"]:
@@ -50,11 +51,35 @@ votes["national_yes_no_votes"] = votes["national_yes_votes"] + votes["national_n
 votes["national_yes_pct"] = 100 * votes["national_yes_votes"] / votes["national_yes_no_votes"]
 results["yes_no_votes"] = results["yes_votes"] + results["no_votes"]
 
+# check: our yes-share is the one published by the FSO
+difference = (votes["national_yes_pct"] - votes["published_yes_pct"]).abs().max()
+print("largest difference to the published yes-share:", round(difference, 6))
+assert difference < 0.000001
+
 # check: municipalities + Swiss abroad give the official national totals
 totals = results.groupby("fso_vote_id")[["yes_votes", "no_votes"]].sum()
 official = votes.set_index("fso_vote_id")
 assert (totals["yes_votes"] == official["national_yes_votes"]).all()
 assert (totals["no_votes"] == official["national_no_votes"]).all()
+
+# check: the districts of Zürich and Winterthur add up to the city, but on 10 June 2018 to the other vote of that day
+# (the FSO swapped the two votes in this file and corrected it on 26 November 2026; we do not use the districts)
+with open(FSO_VOTES_DIR / "sd-t-17-02-20180610-eidgAbstimmung.json", encoding="utf-8") as f:
+    day = json.load(f)
+districts = {6180: {}, 6190: {}}
+for vote in day["schweiz"]["vorlagen"]:
+    for canton in vote["kantone"]:
+        for district in canton.get("zaehlkreise", []):
+            city = int(district["geoLevelParentnummer"])
+            yes = districts[vote["vorlagenId"]].get(city, 0)
+            districts[vote["vorlagenId"]][city] = yes + district["resultat"]["jaStimmenAbsolut"]
+swapped = 0
+for vote_id, other_id in [(6180, 6190), (6190, 6180)]:
+    for city, yes in districts[vote_id].items():
+        city_yes = results[results["municipality_id"] == city].set_index("fso_vote_id")["yes_votes"]
+        assert yes in [city_yes[vote_id], city_yes[other_id]]
+        swapped += yes == city_yes[other_id]
+print("city results with swapped districts on 10 June 2018:", swapped)
 
 # Swiss abroad are counted in units numbered 9000 and more.
 # They stay in the national yes-share but are not municipalities.
