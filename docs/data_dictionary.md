@@ -259,3 +259,37 @@ Kantonalsektion"); an empty Swissvotes cell means "same as the national party, o
 | `section` | Canton abbreviation (ZH ... JU); for Valais also `VSo` (Oberwallis, German-speaking section) and `VSr` (Valais romand, French-speaking section). |
 | `party` | fdp, sp, svp, centre (CVP sections until 2020, Mitte sections from 2021), greens, glp. |
 | `cantonal_recommendation` | +1 yes, −1 no, 0 no recommendation / blank ballot / free vote (Swissvotes codes 1, 2, 3–5). |
+
+---
+
+## 5. Outputs of `code/03_model.ipynb`
+
+All errors are in percentage points of the gap (municipal yes-share − national yes-share). "Weighted" = each municipality counts by its yes + no votes.
+Training votes: 2012–2020 (83); test votes: 2021–2026 (53). Rows marked `exclude_from_model` are left out everywhere.
+
+**Model labels** (used in the tables below):
+
+| Label | What it predicts the gap with |
+|---|---|
+| 0 Gap = 0 | nothing: each municipality votes like Switzerland (reference) |
+| 1 Benchmark | the municipality's average gap in all earlier votes |
+| 1b | average gap in earlier votes where the SVP gave the same recommendation (usual benchmark if fewer than 3) |
+| 1c | average gap in the 10 earlier votes with the most similar six-party recommendations |
+| 1c-frozen | as 1c, but test votes may only use votes up to 2020 |
+| 2 Linear regression | benchmark + municipal profile, weighted least squares |
+| 3 Ridge + interactions | 2 + ballot-measure features and the pre-specified interactions (main model) |
+| 3a / 3b | ridge with only the party × recommendation interactions / only the topic features |
+| 3c | as 3a, with cantonal party sections' recommendations where they differ |
+| 3r / 3ar | 3 / 3a re-centred per vote (mean predicted gap weighted by eligible voters set to 0) |
+| 3-updated | model 3 refitted before each test year on all earlier votes |
+| 4 Neural network | MLPRegressor on the features of model 3 |
+
+| File | One row is | Columns |
+|---|---|---|
+| `predictions.csv` | a (vote, municipality) of the training or test period | identifiers, `period`, `yes_no_votes`, `policy_area`, `language_region`, `urban_rural`, `national_yes_pct`, `yes_pct`, `deviation` (actual gap), predicted gaps `model0`, `benchmark`, `model2`, `model3`, `model4`, and the matching predicted yes-shares `*_yes_pct` (= national yes-share + predicted gap) |
+| `predictions_knn.csv` | a (vote, municipality) of the training or test period | `vote_id`, `municipality_id`, `benchmark_knn` (prediction of 1c); kept apart from `predictions.csv` so that file stayed unchanged |
+| `model_comparison.csv` | a model (labels above) | weighted and unweighted MAE on training and test votes; on how many of the 53 test votes the model's per-vote weighted MAE is lower than the benchmark's and than ridge's |
+| `per_vote_errors.csv` | a test vote | date, policy area, national yes-share, and the weighted MAE of every model on that vote (columns named as in `predictions.csv`; `benchmark_svp` = 1b, `benchmark_knn` = 1c, `benchmark_knn_frozen` = 1c-frozen, `model3_updated`, `model3_centred` = 3r, `model3a_centred` = 3ar) |
+| `robustness.csv` | a model (0–4) | test MAE with the train/test cut-off at 2021 (main) and at 2020, and per-vote comparisons for the 2020 cut-off |
+| `ridge_coefficients.csv` | a feature of model 3 | coefficient on the standardised scale and per unit of the feature |
+| `bootstrap.csv` | a difference between two models | weighted test MAE of the first minus the second, and the 95% interval from 2,000 bootstrap draws of the 53 test votes |

@@ -16,16 +16,34 @@ pip install -r requirements.txt
 
 | Step | Command | Time | Produces |
 |---|---|---|---|
-| 1 | `python code/01_get_data.py` | under 1 min (data already present); a few minutes for a full download | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications |
-| 2 | `python code/02_clean.py` | about 40 s | `data/processed/`: `votes.csv`, `municipal_results.csv`, `municipal_profile.csv`, `national_party_shares_2019.csv`, `model_table.csv`, `cantonal_recommendations.csv` |
-| 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | about 6 min | models 0–4, checks and robustness check; `data/processed/`: `predictions.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv`, `bootstrap.csv` |
-| 4 | `jupyter nbconvert --to notebook --execute --inplace code/04_figures.ipynb` (or run all cells in Jupyter) | under 1 min | `figures/`: figures a–e (`fig_*.png`) and tables (`table_*.csv`) used in the paper |
+| 1 | `python code/01_get_data.py` | about 25 s (full download of `data/raw/`); a few seconds if the files are present | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications |
+| 2 | `python code/02_clean.py` | about 15 s | `data/processed/`: `votes.csv`, `municipal_results.csv`, `municipal_profile.csv`, `national_party_shares_2019.csv`, `model_table.csv`, `cantonal_recommendations.csv` |
+| 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | about 8 min | all models, checks, robustness check, bootstrap; `data/processed/`: `predictions.csv`, `predictions_knn.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv`, `bootstrap.csv` |
+| 4 | `jupyter nbconvert --to notebook --execute --inplace code/04_figures.ipynb` (or run all cells in Jupyter) | about 15 s | `figures/`: every figure and table listed below |
 
 Each step reads only what the previous steps saved, so any step can be rerun on its own. Times measured on a laptop. Random seeds are fixed, so the results are the same on every run.
 
 **The data is committed** (`data/raw/` and `data/processed/`), so steps 2–4 can be run without downloading anything. `01_get_data.py` skips every file that already exists; delete a file to download it again. The data is frozen: the 2026 vote results were downloaded on 7 November 2026. Nine votes of 2026 were still marked provisional by the FSO at that date (counted, not yet validated); re-downloaded on 30 November 2026, the files were identical.
 
 `docs/data_dictionary.md` describes every processed table and column; `docs/proposal.md` is the approved project proposal.
+
+## Figures and tables (`figures/`, made by `code/04_figures.ipynb`)
+
+| File | Shows |
+|---|---|
+| `fig_a_deviation_four_municipalities.png` | the gap of Lausanne, Zürich, Lugano and Muotathal in every vote (motivation) |
+| `fig_b_test_mae_by_model.png` | test error of models 0–4 and benchmark 1c, weighted and unweighted |
+| `fig_c_per_vote_benchmark_vs_ridge.png` | per test vote: benchmark error vs ridge error, coloured by how lopsided the vote was |
+| `fig_d_party_effects.png` | ridge's party × recommendation effects, per 10 points and per standard deviation of local party strength |
+| `fig_e_error_by_language_and_area.png` | test error of benchmark, ridge and 1c by language region and policy area |
+| `fig_f_ridge_error_over_time.png` | ridge's per-vote test error over 2021–2026 |
+| `fig_g_spread_ratio_by_lopsidedness.png` | spread of ridge's predicted gaps relative to the actual gaps, per test vote |
+| `table_model_comparison.csv` | all models and variants: weighted and unweighted MAE, test votes beating the benchmark and ridge |
+| `table_robustness.csv` | models 0–4 with the train/test cut-off one year earlier |
+| `table_bootstrap.csv` | 95% bootstrap intervals for differences in test error between models |
+| `table_error_by_canton.csv` | test error of benchmark and ridge by canton |
+| `table_error_by_vote_type.csv` | test error of benchmark, ridge and 1c on left–right vs cross-cutting votes |
+| `table_spread_per_vote.csv` | per test vote: spread of predicted and actual gaps |
 
 ## Data sources
 
