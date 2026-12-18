@@ -19,6 +19,7 @@ SWISSVOTES_DIR = RAW_DIR / "swissvotes"
 REGIONAL_PORTRAITS_DIR = RAW_DIR / "fso_regional_portraits"
 MUNICIPALITY_LIST_DIR = RAW_DIR / "fso_municipality_list"
 SPATIAL_CLASSIFICATIONS_DIR = RAW_DIR / "fso_spatial_classifications"
+BOUNDARIES_DIR = RAW_DIR / "fso_boundaries"
 PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 FIGURES_DIR = REPO_ROOT / "figures"
 

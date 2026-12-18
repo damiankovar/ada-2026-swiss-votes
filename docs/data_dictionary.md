@@ -298,3 +298,9 @@ Training votes: 2012–2020 (83); test votes: 2021–2026 (53). Rows marked `exc
 | `robustness.csv` | a model (0–4 and 1c) | test MAE with the train/test cut-off at 2021 (main) and at 2020, and per-vote comparisons for the 2020 cut-off |
 | `ridge_coefficients.csv` | a feature of model 3 | coefficient on the standardised scale and per unit of the feature |
 | `bootstrap.csv` | a difference between two models | weighted test MAE of the first minus the second, and the 95% interval from 2,000 bootstrap draws of the 53 test votes |
+
+---
+
+## 6. Boundaries for the map
+
+`data/raw/fso_boundaries/` has two FSO files with simplified boundaries on 1 January 2025: municipalities (`Communes_K4_20250101_2056.geojson`, column `GDENR` = `municipality_id`) and lakes (`Lacs_K4_20250101_2056.geojson`). `code/04_figures.ipynb` applies the mergers until 1 January 2026. The map then has 2,110 municipalities and the other tables 2,105, because five municipalities in Bern have no own vote results (they are counted with a neighbour).

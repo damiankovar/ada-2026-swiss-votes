@@ -6,7 +6,7 @@ This project predicts, before any results are known, how far each Swiss municipa
 
 Written for Python 3.12 (the Nuvolos workspace).
 
-The results were produced with Python 3.14.10, pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, matplotlib 3.11.2 (also requests 2.34.2, odfpy 1.4.1, jupyter 1.1.1). All of these versions are available for Python 3.12 (checked on 15 December 2026). `requirements.txt` does not pin versions, except scikit-learn ≥ 1.7, needed for voter weights in the neural network.
+The results were produced with Python 3.14.10, pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, matplotlib 3.11.2, geopandas 1.2.1 (also requests 2.34.2, odfpy 1.4.1, jupyter 1.1.1). All of these versions are available for Python 3.12 (checked on 15 December 2026). `requirements.txt` does not pin versions, except scikit-learn ≥ 1.7, needed for voter weights in the neural network.
 
 ```
 pip install -r requirements.txt
@@ -16,7 +16,7 @@ pip install -r requirements.txt
 
 | Step | Command | Time | Produces |
 |---|---|---|---|
-| 1 | `python code/01_get_data.py` | about 25 s (full download of `data/raw/`); a few seconds if the files are present | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications |
+| 1 | `python code/01_get_data.py` | about 25 s (full download of `data/raw/`); a few seconds if the files are present | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications, municipal boundaries |
 | 2 | `python code/02_clean.py` | about 20 s | `data/processed/`: `votes.csv`, `municipal_results.csv`, `municipal_profile.csv`, `national_party_shares_2019.csv`, `model_table.csv`, `cantonal_recommendations.csv` |
 | 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | about 8 min | models 0 to 4 and benchmark 1c, assumption checks, robustness check, bootstrap; `data/processed/`: `predictions.csv`, `predictions_knn.csv`, `predictions_exact.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv`, `bootstrap.csv` |
 | 4 | `jupyter nbconvert --to notebook --execute --inplace code/03b_additional.ipynb` | about 2 min | additional versions (1b, 1c-frozen, 3a, 3b, 3c, 3-updated, 3r, 3ar); adds its rows to `model_comparison.csv`, `per_vote_errors.csv`, `bootstrap.csv` and `robustness.csv`; `robustness_k.csv` (benchmark 1c with other values of k), `robustness_bootstrap.csv` (1c against ridge with the earlier cut-off) |
@@ -41,6 +41,7 @@ Each step reads only what the previous steps saved, so a step can be rerun on it
 | `fig_e_error_by_language_and_area.png` | test error of benchmark, ridge and 1c by language region and policy area |
 | `fig_f_ridge_error_over_time.png` | ridge's per-vote test error over 2021–2026 |
 | `fig_g_spread_ratio_by_lopsidedness.png` | spread of ridge's predicted gaps relative to the actual gaps, per test vote |
+| `fig_h_map_error_1c.png` | map: plain average test error of 1c in each municipality, not weighted by voters |
 | `table_model_comparison.csv` | main models (0, 1, 1b, 1c, 2, 3, 3a, 3b, 4): weighted and unweighted MAE, test votes beating the benchmark and ridge, and whether the model was planned in the proposal or added during the analysis |
 | `table_model_variants.csv` | the same for the variants of 1c and ridge (1c-frozen, 3c, 3-updated, 3r, 3ar) |
 | `table_robustness.csv` | models 0–4 and 1c with the train/test cut-off one year earlier |
@@ -61,4 +62,5 @@ Terms as listed in the [opendata.swiss catalogue](https://opendata.swiss/en/term
 | Municipal profile 2019: population, age, foreign residents, party shares in the 2019 National Council election | FSO, [Regional portraits 2021: key data of all communes](https://opendata.swiss/de/dataset/regionalportrats-2021-kennzahlen-aller-gemeinden) | "Open use. Must provide the source." (`terms_by`): the source (author, title, link) must be cited. |
 | Municipality changes (mergers) 2010–2026 | FSO, [Historicised list of municipalities of Switzerland](https://opendata.swiss/de/dataset/historisiertes-gemeindeverzeichnis-der-schweiz) ("Mutationen der Gemeinden") | "Open use." (`terms_open`): citing the source is recommended. |
 | Language region and urban/rural type (1 January 2021) | FSO, same dataset ("Raumgliederungen der Gemeinden"), file for 1 January 2021 | "Open use." (`terms_open`): citing the source is recommended. |
+| Municipal boundaries and lakes for the map (1 January 2025, mergers until 2026 applied in `04_figures.ipynb`) | FSO, [Generalised municipal boundaries: geodata](https://opendata.swiss/de/dataset/generalisierte-gemeindegrenzen-geodaten2) | "Open use. Must provide the source." (`terms_by`): the source (author, title, link) must be cited. |
 | Policy area, type of measure, party recommendations | [Swissvotes dataset](https://swissvotes.ch/page/dataset) (Année Politique Suisse, University of Bern) | Creative Commons Attribution 4.0 International (CC BY 4.0): free use, attribution required. |

@@ -3,10 +3,11 @@
 # Run from the repository root: python code/01_get_data.py
 
 import json
+import zipfile
 
 import requests
 
-from helpers import (FSO_VOTES_DIR, MUNICIPALITY_LIST_DIR, REGIONAL_PORTRAITS_DIR,
+from helpers import (BOUNDARIES_DIR, FSO_VOTES_DIR, MUNICIPALITY_LIST_DIR, REGIONAL_PORTRAITS_DIR,
                      SPATIAL_CLASSIFICATIONS_DIR, SWISSVOTES_DIR)
 
 # without a User-Agent, opendata.swiss answers with error 403
@@ -66,3 +67,17 @@ download("https://www.agvchapp.bfs.admin.ch/api/communes/mutations",
 download("https://www.agvchapp.bfs.admin.ch/api/communes/levels",
          SPATIAL_CLASSIFICATIONS_DIR / "municipality_classifications_2021_01_01.csv",
          params={"date": "01-01-2021", "labelLanguages": "en,de"})
+
+# 6. Simplified boundaries of the municipalities and lakes on 1 January 2025, for the map.
+# The zip has many versions of the map, I only keep the two files that I need.
+boundary_files = ["Communes_K4_20250101_2056.geojson", "Lacs_K4_20250101_2056.geojson"]
+if (BOUNDARIES_DIR / boundary_files[0]).exists() and (BOUNDARIES_DIR / boundary_files[1]).exists():
+    print("already there: boundaries")
+else:
+    zip_path = BOUNDARIES_DIR / "boundaries.zip"
+    download("https://dam-api.bfs.admin.ch/hub/api/dam/assets/34367751/master", zip_path)
+    with zipfile.ZipFile(zip_path) as z:
+        for name in boundary_files:
+            content = z.read("ag-b-00.03-875-gg25/Historized boundaries K4 20250101/" + name)
+            (BOUNDARIES_DIR / name).write_bytes(content)
+    zip_path.unlink()
