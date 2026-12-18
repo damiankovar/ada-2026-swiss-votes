@@ -1,0 +1,4 @@
+difference (cut-off 2020),estimate (points),"95% interval, low","95% interval, high"
+1c minus 3 Ridge,-0.661,-0.899,-0.408
+"1c, votes up to 2019 minus 3 Ridge",-0.491,-0.69,-0.266
+"1c, k = 20 minus 3 Ridge",-0.462,-0.673,-0.228
