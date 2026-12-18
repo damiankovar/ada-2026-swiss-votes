@@ -1,4 +1,4 @@
-# Paths and functions used in more than one file.
+# Paths and functions that I use in more than one file.
 
 import warnings
 from pathlib import Path
@@ -22,20 +22,23 @@ SPATIAL_CLASSIFICATIONS_DIR = RAW_DIR / "fso_spatial_classifications"
 PROCESSED_DIR = REPO_ROOT / "data" / "processed"
 FIGURES_DIR = REPO_ROOT / "figures"
 
+# the neural network stops after a fixed number of rounds on purpose,
+# so scikit-learn warns every time that it has not converged
+warnings.filterwarnings("ignore", category=ConvergenceWarning)
+
 PARTIES = ["fdp", "centre", "sp", "svp", "glp", "greens"]
 VALIDATION_YEARS = [2016, 2017, 2018, 2019, 2020]
 
-# features
-PROFILE = ["benchmark", "share_age_0_19", "share_age_65_plus", "share_foreign"] + ["party_" + p for p in PARTIES]
+# names of the variables used in the models
+PROFILE = ["benchmark", "share_age_0_19", "share_age_65_plus", "share_foreign",
+           "party_fdp", "party_centre", "party_sp", "party_svp", "party_glp", "party_greens"]
 PROFILE_CATEGORIES = ["language_region", "urban_rural"]
-PARTY_X_REC = [p + "_x_rec" for p in PARTIES]
+RECOMMENDATIONS = ["rec_fdp", "rec_centre", "rec_sp", "rec_svp", "rec_glp", "rec_greens"]
+PARTY_X_REC = ["fdp_x_rec", "centre_x_rec", "sp_x_rec", "svp_x_rec", "glp_x_rec", "greens_x_rec"]
 TOPIC = ["policy_area", "measure_type", "language_x_area", "urban_x_area"]
 
 
-# Data
-
 def load_model_data():
-    # model table without the excluded municipalities, with period and interactions
     data = pd.read_csv(PROCESSED_DIR / "model_table.csv", parse_dates=["vote_date"])
     data = data[data["exclude_from_model"] == 0].reset_index(drop=True)
 
@@ -43,136 +46,168 @@ def load_model_data():
     data.loc[data["vote_date"] < "2012-01-01", "period"] = "history only (2010-2011)"
     data.loc[data["vote_date"] >= "2021-01-01", "period"] = "test (2021-2026)"
 
-    # local party share minus national share, times the recommendation of the party
+    # Interaction party x recommendation. Example: the SVP is 20 points stronger here
+    # than in Switzerland: +20 if the SVP says yes, -20 if it says no.
     national = pd.read_csv(PROCESSED_DIR / "national_party_shares_2019.csv", index_col="party")
-    for p in PARTIES:
-        data[p + "_strength"] = data["party_" + p] - national.loc["party_" + p, "national_share_2019"]
-        data[p + "_x_rec"] = data[p + "_strength"] * data["rec_" + p]
+    for party in PARTIES:
+        national_share = national.loc["party_" + party, "national_share_2019"]
+        data[party + "_strength"] = data["party_" + party] - national_share
+        data[party + "_x_rec"] = data[party + "_strength"] * data["rec_" + party]
+
+    # the other interactions are just combined categories, e.g. "French | Agriculture"
     data["language_x_area"] = data["language_region"] + " | " + data["policy_area"]
     data["urban_x_area"] = data["urban_rural"] + " | " + data["policy_area"]
     return data
 
 
 def past_average(data, groups):
-    # average gap in all earlier votes of the same group
-    # votes of the same day are not used, because their results come out together
+    # Average gap in all earlier votes of the same group (e.g. the same municipality).
+    # I first sum the gaps per day, because votes of the same day must not see each other.
     days = data.groupby(groups + ["vote_date"])["deviation"].agg(["sum", "count"]).reset_index()
-    by_group = days.groupby(groups)
-    days["past_votes"] = by_group["count"].cumsum() - days["count"]
-    days["past_gap"] = (by_group["sum"].cumsum() - days["sum"]) / days["past_votes"]
-    days = days[groups + ["vote_date", "past_gap", "past_votes"]]
+
+    # running total minus the day itself = only the days before
+    total_gap = days.groupby(groups)["sum"].cumsum() - days["sum"]
+    total_votes = days.groupby(groups)["count"].cumsum() - days["count"]
+    days["past_gap"] = total_gap / total_votes
+    days["past_votes"] = total_votes
+
+    days = days.drop(columns=["sum", "count"])
     return data.merge(days, on=groups + ["vote_date"], how="left")
 
 
-def similar_votes(data, k, last_date="2100-01-01"):
-    # average gap in the k earlier votes with the most similar party recommendations
-    # (if two votes are equally similar, the more recent one comes first)
-    recs = ["rec_" + p for p in PARTIES]
+def similar_votes(data, k, last_date=None):
+    # For each vote: find the k earlier votes where the parties recommended almost the same,
+    # and take the average gap of each municipality in these k votes.
+    # With last_date, only votes before that date can be used.
     votes = data.drop_duplicates("vote_id").set_index("vote_id")
     gaps = data.pivot(index="municipality_id", columns="vote_id", values="deviation")
+
     predictions = []
-    for vote_id, vote in votes.iterrows():
-        earlier = votes[(votes["vote_date"] < vote["vote_date"]) & (votes["vote_date"] < last_date)].copy()
+    for vote_id in votes.index:
+        earlier = votes[votes["vote_date"] < votes.loc[vote_id, "vote_date"]].copy()
+        if last_date is not None:
+            earlier = earlier[earlier["vote_date"] < last_date]
         if len(earlier) == 0:
-            continue
+            continue  # the first voting day has no earlier votes
+
+        # distance = sum of squared differences between the six recommendations
         earlier["distance"] = 0
-        for rec in recs:
-            earlier["distance"] += (earlier[rec] - vote[rec]) ** 2
+        for column in RECOMMENDATIONS:
+            difference = earlier[column] - votes.loc[vote_id, column]
+            earlier["distance"] = earlier["distance"] + difference ** 2
+
+        # closest votes first, and the most recent ones first if the distance is the same
         earlier = earlier.sort_values(["distance", "vote_date"], ascending=[True, False])
-        prediction = gaps[earlier.index[:k]].mean(axis=1).rename("prediction").reset_index()
+        closest = earlier.index[:k]
+
+        prediction = pd.DataFrame({"prediction": gaps[closest].mean(axis=1)}).reset_index()
         prediction["vote_id"] = vote_id
         predictions.append(prediction)
-    result = data[["vote_id", "municipality_id"]].merge(
-        pd.concat(predictions), on=["vote_id", "municipality_id"], how="left")
-    return result["prediction"]
 
+    predictions = pd.concat(predictions)
+    rows = data[["vote_id", "municipality_id"]]
+    return rows.merge(predictions, on=["vote_id", "municipality_id"], how="left")["prediction"]
 
-# Models
 
 def make_model(estimator, numeric, categories):
-    # categories become 0/1 columns, then everything is standardised
+    # The scaling is inside the pipeline, so it is learned on the training data only.
     encode = ColumnTransformer([
         ("numeric", "passthrough", numeric),
         ("categories", OneHotEncoder(handle_unknown="ignore", sparse_output=False), categories)])
     return Pipeline([("encode", encode), ("scale", StandardScaler()), ("model", estimator)])
 
 
-def fit(model, data):
-    # weights = number of voters, divided by their mean (otherwise alpha has no effect)
+def fit_model(model, data):
+    # Big municipalities count more. I divide the weights by their mean: with the raw
+    # numbers of voters the errors are so large that the ridge penalty has no effect.
     weights = data["yes_no_votes"] / data["yes_no_votes"].mean()
-    with warnings.catch_warnings():
-        # the network stops after a fixed number of rounds, so it always gives this warning
-        warnings.simplefilter("ignore", ConvergenceWarning)
-        return clone(model).fit(data, data["deviation"], model__sample_weight=weights)
+    model = clone(model)  # a new copy, so that the same model can be fitted several times
+    model.fit(data, data["deviation"], model__sample_weight=weights)
+    return model
 
 
 def cv_errors(model, train):
-    # validate on each year, trained only on the years before
+    # Predict each validation year with a model trained on the years before.
+    # A normal random split would put the same vote in both parts.
     year = train["vote_date"].dt.year
     errors = []
-    for y in VALIDATION_YEARS:
-        fitted = fit(model, train[year < y])
-        check = train[year == y]
-        errors.append(weighted_mae(check["deviation"], fitted.predict(check), check["yes_no_votes"]))
+    for validation_year in VALIDATION_YEARS:
+        before = train[year < validation_year]
+        check = train[year == validation_year]
+        fitted = fit_model(model, before)
+        error = weighted_mae(check["deviation"], fitted.predict(check), check["yes_no_votes"])
+        errors.append(error)
     return errors
 
 
-# Evaluation
-
 def weighted_mae(y_true, y_pred, weights=None):
-    # mean absolute error, optionally weighted (here by number of voters)
+    # mean absolute error in points; without weights every municipality counts the same
     errors = np.abs(np.asarray(y_true) - np.asarray(y_pred))
     return np.average(errors, weights=weights)
 
 
 def per_vote_mae(data, column):
-    # weighted error of one model for each vote separately
+    # weighted error of one model, separately for each vote
     errors = {}
     for vote_id, vote in data.groupby("vote_id"):
         errors[vote_id] = weighted_mae(vote["deviation"], vote[column], vote["yes_no_votes"])
-    return pd.Series(errors).rename_axis("vote_id")
+    errors = pd.Series(errors)
+    errors.index.name = "vote_id"
+    return errors
 
 
 def compare_models(data, names):
-    # errors on train and test, and number of test votes better than benchmark and ridge
+    # One row per model. names: column with the predictions -> name in the table.
     train = data[data["period"] == "train (2012-2020)"]
     test = data[data["period"] == "test (2021-2026)"]
     benchmark = per_vote_mae(test, "benchmark")
     ridge = per_vote_mae(test, "model3")
+    n_votes = len(benchmark)
+
     rows = []
-    for column, name in names.items():
+    for column in names:
         errors = per_vote_mae(test, column)
-        rows.append({
-            "model": name,
+        better_than_benchmark = (errors < benchmark).sum()
+        better_than_ridge = (errors < ridge).sum()
+        row = {
+            "model": names[column],
             "train MAE weighted": weighted_mae(train["deviation"], train[column], train["yes_no_votes"]),
             "train MAE unweighted": weighted_mae(train["deviation"], train[column]),
             "test MAE weighted": weighted_mae(test["deviation"], test[column], test["yes_no_votes"]),
             "test MAE unweighted": weighted_mae(test["deviation"], test[column]),
-            "test votes better than benchmark": f"{(errors < benchmark).sum()} of {len(errors)}",
-            "test votes better than ridge": f"{(errors < ridge).sum()} of {len(errors)}",
-        })
-        # no comparison of a model with itself (or of the benchmark with ridge)
+            "test votes better than benchmark": f"{better_than_benchmark} of {n_votes}",
+            "test votes better than ridge": f"{better_than_ridge} of {n_votes}"}
+        # comparing a model with itself makes no sense
         if column == "benchmark":
-            rows[-1]["test votes better than benchmark"] = ""
-        if column in ["benchmark", "model3"]:
-            rows[-1]["test votes better than ridge"] = ""
+            row["test votes better than benchmark"] = ""
+            row["test votes better than ridge"] = ""
+        if column == "model3":
+            row["test votes better than ridge"] = ""
+        rows.append(row)
     return pd.DataFrame(rows).set_index("model")
 
 
 def bootstrap(test, first, second):
-    # error of the first model minus error of the second, with a 95% interval
-    # we draw whole votes, because the municipalities of one vote are not independent
+    # Difference in weighted error between two models, with a 95% interval.
+    # I draw whole votes and not single rows, because all municipalities
+    # of a vote are affected by the same surprises.
     weights = test["yes_no_votes"]
-    error1 = (weights * (test["deviation"] - test[first]).abs()).groupby(test["vote_id"]).sum()
-    error2 = (weights * (test["deviation"] - test[second]).abs()).groupby(test["vote_id"]).sum()
-    difference = (error1 - error2).to_numpy()
+    error_first = weights * (test["deviation"] - test[first]).abs()
+    error_second = weights * (test["deviation"] - test[second]).abs()
+
+    # totals per vote
+    total_first = error_first.groupby(test["vote_id"]).sum()
+    total_second = error_second.groupby(test["vote_id"]).sum()
+    difference = (total_first - total_second).to_numpy()
     voters = weights.groupby(test["vote_id"]).sum().to_numpy()
 
     rng = np.random.default_rng(2026)
+    n_votes = len(voters)
     results = []
     for i in range(2000):
-        drawn = rng.integers(0, len(voters), len(voters))
+        drawn = rng.integers(0, n_votes, n_votes)  # positions of the drawn votes
         results.append(difference[drawn].sum() / voters[drawn].sum())
+
     return {"estimate (points)": difference.sum() / voters.sum(),
             "95% interval, low": np.quantile(results, 0.025),
             "95% interval, high": np.quantile(results, 0.975)}

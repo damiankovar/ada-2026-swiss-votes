@@ -1,5 +1,5 @@
 # Downloads the raw data into data/raw/.
-# Files that are already there are skipped, so the data stays as first downloaded.
+# Files that are already there are not downloaded again. To get a new version, delete the file first.
 # Run from the repository root: python code/01_get_data.py
 
 import json
@@ -9,11 +9,11 @@ import requests
 from helpers import (FSO_VOTES_DIR, MUNICIPALITY_LIST_DIR, REGIONAL_PORTRAITS_DIR,
                      SPATIAL_CLASSIFICATIONS_DIR, SWISSVOTES_DIR)
 
-# opendata.swiss refuses requests without a name
+# without a User-Agent, opendata.swiss answers with error 403
 HEADERS = {"User-Agent": "ada-2026-swiss-votes (student project, HEC Lausanne)"}
 
 FIRST_VOTE_DATE = "2010-01-01"
-LAST_VOTE_DATE = "2026-09-27"  # last vote with results when we downloaded (7 Nov 2026)
+LAST_VOTE_DATE = "2026-09-27"  # last vote with results when I downloaded the data (7 Nov 2026)
 
 
 def download(url, path, params=None):
@@ -22,13 +22,13 @@ def download(url, path, params=None):
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     response = requests.get(url, params=params, headers=HEADERS, timeout=120)
-    response.raise_for_status()
+    response.raise_for_status()  # stop if the download failed
     path.write_bytes(response.content)
     print("downloaded:", path.name)
 
 
 # 1. Vote results by municipality, one JSON file per voting day.
-# The opendata.swiss catalogue gives the link for each day.
+# The links are not regular, so I take them from the opendata.swiss catalogue.
 catalogue = requests.get(
     "https://ckan.opendata.swiss/api/3/action/package_show",
     params={"id": "echtzeitdaten-am-abstimmungstag-zu-eidgenoessischen-abstimmungsvorlagen"},
@@ -42,9 +42,10 @@ for resource in catalogue.json()["result"]["resources"]:
         path = FSO_VOTES_DIR / f"sd-t-17-02-{date}-eidgAbstimmung.json"
         download(resource["url"], path)
 
-        # the file must be for the right day
+        # check that the file is for the right day
         with open(path, encoding="utf-8") as f:
-            assert json.load(f)["abstimmtag"] == date
+            content = json.load(f)
+        assert content["abstimmtag"] == date
 
 # 2. Swissvotes: topic, type and party recommendations of every vote
 download("https://swissvotes.ch/page/dataset/swissvotes_dataset.csv",
