@@ -1,6 +1,6 @@
-model,train MAE weighted,train MAE unweighted,test MAE weighted,test MAE unweighted,test votes better than benchmark,test votes better than ridge,origin
-"1c-frozen Benchmark, k most similar votes up to 2020",5.189,6.231,4.862,5.745,45 of 53,38 of 53,added during the analysis
-"3c Ridge, party recommendations only, cantonal sections",5.134,6.239,5.243,6.105,46 of 53,26 of 53,added during the analysis
-"3-updated Ridge + interactions, refitted each year",4.963,6.084,5.244,6.101,44 of 53,16 of 53,added during the analysis
-"3r Ridge + interactions, re-centred",4.963,6.087,5.274,6.129,44 of 53,34 of 53,added during the analysis
-"3ar Ridge, party recommendations only, re-centred",5.121,6.241,5.224,6.059,45 of 53,25 of 53,added during the analysis
+model,train MAE weighted,train MAE unweighted,test MAE weighted,test MAE unweighted,test R2 weighted,test votes better than benchmark,test votes better than ridge,origin
+"1c-frozen Benchmark, k most similar votes up to 2020",5.189,6.231,4.862,5.745,0.574,45 of 53,38 of 53,added during the analysis
+"3c Ridge, party recommendations only, cantonal sections",5.134,6.239,5.243,6.105,0.507,46 of 53,26 of 53,added during the analysis
+"3-updated Ridge + interactions, refitted each year",4.963,6.084,5.244,6.101,0.51,44 of 53,16 of 53,added during the analysis
+"3r Ridge + interactions, re-centred",4.963,6.087,5.274,6.129,0.502,44 of 53,34 of 53,added during the analysis
+"3ar Ridge, party recommendations only, re-centred",5.121,6.241,5.224,6.059,0.512,45 of 53,25 of 53,added during the analysis

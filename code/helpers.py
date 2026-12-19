@@ -76,38 +76,50 @@ def past_average(data, groups):
     return data.merge(days, on=groups + ["vote_date"], how="left")
 
 
+def closest_votes(votes, vote_id, k, last_date=None):
+    # The k earlier votes where the parties recommended almost the same.
+    # votes has one row per vote. With last_date, only votes before that date can be used.
+    earlier = votes[votes["vote_date"] < votes.loc[vote_id, "vote_date"]].copy()
+    if last_date is not None:
+        earlier = earlier[earlier["vote_date"] < last_date]
+
+    # distance = sum of squared differences between the six recommendations
+    earlier["distance"] = 0
+    for column in RECOMMENDATIONS:
+        difference = earlier[column] - votes.loc[vote_id, column]
+        earlier["distance"] = earlier["distance"] + difference ** 2
+
+    # closest votes first, and the most recent ones first if the distance is the same
+    earlier = earlier.sort_values(["distance", "vote_date"], ascending=[True, False])
+    return earlier[:k]
+
+
 def similar_votes(data, k, last_date=None):
-    # For each vote: find the k earlier votes where the parties recommended almost the same,
-    # and take the average gap of each municipality in these k votes.
-    # With last_date, only votes before that date can be used.
+    # Average gap of each municipality in the k closest earlier votes.
     votes = data.drop_duplicates("vote_id").set_index("vote_id")
     gaps = data.pivot(index="municipality_id", columns="vote_id", values="deviation")
 
     predictions = []
     for vote_id in votes.index:
-        earlier = votes[votes["vote_date"] < votes.loc[vote_id, "vote_date"]].copy()
-        if last_date is not None:
-            earlier = earlier[earlier["vote_date"] < last_date]
-        if len(earlier) == 0:
+        closest = closest_votes(votes, vote_id, k, last_date)
+        if len(closest) == 0:
             continue  # the first voting day has no earlier votes
-
-        # distance = sum of squared differences between the six recommendations
-        earlier["distance"] = 0
-        for column in RECOMMENDATIONS:
-            difference = earlier[column] - votes.loc[vote_id, column]
-            earlier["distance"] = earlier["distance"] + difference ** 2
-
-        # closest votes first, and the most recent ones first if the distance is the same
-        earlier = earlier.sort_values(["distance", "vote_date"], ascending=[True, False])
-        closest = earlier.index[:k]
-
-        prediction = pd.DataFrame({"prediction": gaps[closest].mean(axis=1)}).reset_index()
+        prediction = pd.DataFrame({"prediction": gaps[closest.index].mean(axis=1)}).reset_index()
         prediction["vote_id"] = vote_id
         predictions.append(prediction)
 
     predictions = pd.concat(predictions)
     rows = data[["vote_id", "municipality_id"]]
     return rows.merge(predictions, on=["vote_id", "municipality_id"], how="left")["prediction"]
+
+
+def average_distance(data, k):
+    # How similar are the k closest earlier votes? 0 = all parties recommended the same.
+    votes = data.drop_duplicates("vote_id").set_index("vote_id")
+    distances = {}
+    for vote_id in votes.index:
+        distances[vote_id] = closest_votes(votes, vote_id, k)["distance"].mean()
+    return pd.Series(distances)
 
 
 def make_model(estimator, numeric, categories):
@@ -147,6 +159,14 @@ def weighted_mae(y_true, y_pred, weights=None):
     return np.average(errors, weights=weights)
 
 
+def weighted_r2(y_true, y_pred, weights):
+    # share of the weighted variance of the gap that the model explains
+    mean = np.average(y_true, weights=weights)
+    squared_error = np.average((y_true - y_pred) ** 2, weights=weights)
+    variance = np.average((y_true - mean) ** 2, weights=weights)
+    return 1 - squared_error / variance
+
+
 def per_vote_mae(data, column):
     # weighted error of one model, separately for each vote
     errors = {}
@@ -176,6 +196,7 @@ def compare_models(data, names):
             "train MAE unweighted": weighted_mae(train["deviation"], train[column]),
             "test MAE weighted": weighted_mae(test["deviation"], test[column], test["yes_no_votes"]),
             "test MAE unweighted": weighted_mae(test["deviation"], test[column]),
+            "test R2 weighted": weighted_r2(test["deviation"], test[column], test["yes_no_votes"]),
             "test votes better than benchmark": f"{better_than_benchmark} of {n_votes}",
             "test votes better than ridge": f"{better_than_ridge} of {n_votes}"}
         # comparing a model with itself makes no sense

@@ -42,14 +42,14 @@ Each step reads only what the previous steps saved, so a step can be rerun on it
 | `fig_f_ridge_error_over_time.png` | ridge's per-vote test error over 2021–2026 |
 | `fig_g_spread_ratio_by_lopsidedness.png` | spread of ridge's predicted gaps relative to the actual gaps, per test vote |
 | `fig_h_map_error_1c.png` | map: plain average test error of 1c in each municipality, not weighted by voters |
-| `table_model_comparison.csv` | main models (0, 1, 1b, 1c, 2, 3, 3a, 3b, 4): weighted and unweighted MAE, test votes beating the benchmark and ridge, and whether the model was planned in the proposal or added during the analysis |
+| `table_model_comparison.csv` | main models (0, 1, 1b, 1c, 2, 3, 3a, 3b, 4): weighted and unweighted MAE, weighted R² on the test votes, test votes beating the benchmark and ridge, and whether the model was planned in the proposal or added during the analysis |
 | `table_model_variants.csv` | the same for the variants of 1c and ridge (1c-frozen, 3c, 3-updated, 3r, 3ar) |
 | `table_robustness.csv` | models 0–4 and 1c with the train/test cut-off one year earlier |
 | `table_robustness_k.csv` | benchmark 1c with k = 5, 10 and 20 |
 | `table_robustness_bootstrap.csv` | 1c minus ridge with the earlier cut-off, with 95% bootstrap intervals |
 | `table_bootstrap.csv` | 95% bootstrap intervals for differences in test error between models |
 | `table_error_by_canton.csv` | test error of benchmark and ridge by canton |
-| `table_error_by_vote_type.csv` | test error of benchmark, ridge and 1c on left–right vs cross-cutting votes |
+| `table_error_by_vote_type.csv` | test error of benchmark, ridge and 1c on left–right vs cross-cutting votes, and how similar the 10 earlier votes used by 1c are |
 | `table_spread_per_vote.csv` | per test vote: spread of predicted and actual gaps |
 
 ## Data sources

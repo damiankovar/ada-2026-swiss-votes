@@ -1,3 +1,3 @@
-vote_type,test votes,benchmark MAE,ridge MAE,1c MAE,improvement,votes where 1c beats ridge
-cross-cutting,7,4.384,4.872,4.404,-0.489,5
-left-right (SP and SVP opposite),46,7.822,5.345,4.764,2.477,34
+vote_type,test votes,benchmark MAE,ridge MAE,1c MAE,improvement,votes where 1c beats ridge,average distance to the 10 nearest earlier votes
+cross-cutting,7,4.384,4.872,4.404,-0.489,5,3.357
+left-right (SP and SVP opposite),46,7.822,5.345,4.764,2.477,34,0.459
