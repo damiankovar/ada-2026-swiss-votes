@@ -6,7 +6,7 @@ This project predicts, before any results are known, how far each Swiss municipa
 
 Written for Python 3.12 (the Nuvolos workspace).
 
-The results were produced with Python 3.14.10, pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, matplotlib 3.11.2, geopandas 1.2.1 (also requests 2.34.2, odfpy 1.4.1, jupyter 1.1.1). All of these versions are available for Python 3.12 (checked on 15 December 2026). `requirements.txt` does not pin versions, except scikit-learn ≥ 1.7, needed for voter weights in the neural network.
+The results were produced with Python 3.14.10, pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, matplotlib 3.11.2, geopandas 1.2.1 (also requests 2.34.2, odfpy 1.4.1, jupyter 1.1.1). `requirements.txt` pins these versions, except jupyter, which does not affect the results. The pipeline was also tested on Python 3.12 with pandas 2.2.3, with the same results.
 
 ```
 pip install -r requirements.txt

@@ -91,7 +91,7 @@ def closest_votes(votes, vote_id, k, last_date=None):
 
     # closest votes first, and the most recent ones first if the distance is the same
     earlier = earlier.sort_values(["distance", "vote_date"], ascending=[True, False])
-    return earlier[:k]
+    return earlier.head(k)
 
 
 def similar_votes(data, k, last_date=None):
@@ -181,13 +181,14 @@ def compare_models(data, names):
     # One row per model. names: column with the predictions -> name in the table.
     train = data[data["period"] == "train (2012-2020)"]
     test = data[data["period"] == "test (2021-2026)"]
-    benchmark = per_vote_mae(test, "benchmark")
-    ridge = per_vote_mae(test, "model3")
+    # rounded, because otherwise two models with the same predictions differ by tiny rounding errors
+    benchmark = per_vote_mae(test, "benchmark").round(6)
+    ridge = per_vote_mae(test, "model3").round(6)
     n_votes = len(benchmark)
 
     rows = []
     for column in names:
-        errors = per_vote_mae(test, column)
+        errors = per_vote_mae(test, column).round(6)
         better_than_benchmark = (errors < benchmark).sum()
         better_than_ridge = (errors < ridge).sum()
         row = {
