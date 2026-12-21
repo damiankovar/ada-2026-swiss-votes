@@ -298,6 +298,7 @@ Training votes: 2012–2020 (83); test votes: 2021–2026 (53). Rows marked `exc
 | `robustness_bootstrap.csv` | a version of 1c compared with ridge, cut-off at 2020 | weighted test MAE of 1c minus ridge with 95% bootstrap interval (62 test votes): 1c as it is, 1c with votes up to 2019 only, 1c with k = 20 |
 | `robustness_k.csv` | a value of k for benchmark 1c (5, 10, 20) | test MAE, weighted and unweighted, with the cut-off at 2021 and at 2020; k = 10 was chosen on the validation votes 2016–2020, not with this table |
 | `robustness.csv` | a model (0–4 and 1c) | test MAE with the train/test cut-off at 2021 (main) and at 2020, and per-vote comparisons for the 2020 cut-off |
+| `model_settings.json` | (settings, not a table) | the values chosen in `03_model.ipynb` on the validation years: `k` of benchmark 1c, `alpha` of ridge, and `network` (neurons per hidden layer); read by `03b_additional.ipynb` and `04_figures.ipynb` |
 | `ridge_coefficients.csv` | a feature of model 3 | coefficient on the standardised scale and per unit of the feature |
 | `bootstrap.csv` | a difference between two models | weighted test MAE of the first minus the second, and the 95% interval from 2,000 bootstrap draws of the 53 test votes |
 

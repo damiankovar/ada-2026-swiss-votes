@@ -7,8 +7,8 @@ import json
 
 import pandas as pd
 
-from helpers import (FSO_VOTES_DIR, MUNICIPALITY_LIST_DIR, PROCESSED_DIR,
-                     REGIONAL_PORTRAITS_DIR, SPATIAL_CLASSIFICATIONS_DIR, SWISSVOTES_DIR)
+from helpers import (FSO_VOTES_DIR, PROCESSED_DIR, REGIONAL_PORTRAITS_DIR, SPATIAL_CLASSIFICATIONS_DIR,
+                     SWISSVOTES_DIR, apply_mergers)
 
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -211,16 +211,9 @@ profile = profile.drop(columns=["party_cvp", "party_bdp", "canton"])
 
 # 5. Mergers: from the municipalities of 2021 to those of 2026
 
-changes = pd.read_csv(MUNICIPALITY_LIST_DIR / "municipality_changes_2010_2026.csv")
-changes["date"] = pd.to_datetime(changes["MutationDate"], format="%d.%m.%Y")
-changes = changes[(changes["date"] > "2021-01-01") & (changes["InitialCode"] != changes["TerminalCode"])]
-
-# The profile has the municipalities of 2021, the results those of 2026. I go through the
-# changes by date, because some municipalities merged more than once.
+# The profile has the municipalities of 2021, the results those of 2026.
 profile["municipality_id"] = profile.index
-for _, change in changes.sort_values("date").iterrows():
-    moved = profile["municipality_id"] == change["InitialCode"]
-    profile.loc[moved, "municipality_id"] = change["TerminalCode"]
+profile["municipality_id"] = apply_mergers(profile["municipality_id"], "2021-01-01")
 
 # The share of a merged municipality is the average of its parts, weighted by population.
 share_columns = ["share_age_0_19", "share_age_65_plus", "share_foreign", "party_fdp", "party_sp",

@@ -3,6 +3,5 @@ numpy==2.5.4
 scikit-learn==1.9.1
 matplotlib==3.11.2
 geopandas==1.2.1
-odfpy==1.4.1
 requests==2.34.2
 jupyter

@@ -6,7 +6,7 @@ This project predicts, before any results are known, how far each Swiss municipa
 
 Written for Python 3.12 (the Nuvolos workspace).
 
-The results were produced with Python 3.14.10, pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, matplotlib 3.11.2, geopandas 1.2.1 (also requests 2.34.2, odfpy 1.4.1, jupyter 1.1.1). `requirements.txt` pins these versions, except jupyter, which does not affect the results. The pipeline was also tested on Python 3.12 with pandas 2.2.3, with the same results.
+The results were produced with Python 3.14.10, pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1, matplotlib 3.11.2, geopandas 1.2.1 (also requests 2.34.2, jupyter 1.1.1). `requirements.txt` pins these versions, except jupyter, which does not affect the results. The pipeline was also tested on Python 3.12 with pandas 2.2.3, with the same results.
 
 ```
 pip install -r requirements.txt
@@ -18,7 +18,7 @@ pip install -r requirements.txt
 |---|---|---|---|
 | 1 | `python code/01_get_data.py` | about 25 s (full download of `data/raw/`); a few seconds if the files are present | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications, municipal boundaries |
 | 2 | `python code/02_clean.py` | about 20 s | `data/processed/`: `votes.csv`, `municipal_results.csv`, `municipal_profile.csv`, `national_party_shares_2019.csv`, `model_table.csv`, `cantonal_recommendations.csv` |
-| 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | 5 to 8 min | models 0 to 4 and benchmark 1c, assumption checks, robustness check, bootstrap; `data/processed/`: `predictions.csv`, `predictions_knn.csv`, `predictions_exact.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv`, `bootstrap.csv` |
+| 3 | `jupyter nbconvert --to notebook --execute --inplace code/03_model.ipynb` (or run all cells in Jupyter) | 5 to 8 min | models 0 to 4 and benchmark 1c, assumption checks, robustness check, bootstrap; `data/processed/`: `predictions.csv`, `predictions_knn.csv`, `predictions_exact.csv`, `model_comparison.csv`, `per_vote_errors.csv`, `robustness.csv`, `ridge_coefficients.csv`, `bootstrap.csv`, `model_settings.json` |
 | 4 | `jupyter nbconvert --to notebook --execute --inplace code/03b_additional.ipynb` | 1 to 2 min | additional versions (1b, 1c-frozen, 3a, 3b, 3c, 3-updated, 3r, 3ar); adds its rows to `model_comparison.csv`, `per_vote_errors.csv`, `bootstrap.csv` and `robustness.csv`; `robustness_k.csv` (benchmark 1c with other values of k), `robustness_bootstrap.csv` (1c against ridge with the earlier cut-off) |
 | 5 | `jupyter nbconvert --to notebook --execute --inplace code/04_figures.ipynb` | about 20 s | `figures/`: every figure and table listed below |
 

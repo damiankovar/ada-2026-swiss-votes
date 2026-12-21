@@ -8,6 +8,7 @@ import pandas as pd
 from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -29,6 +30,7 @@ warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 PARTIES = ["fdp", "centre", "sp", "svp", "glp", "greens"]
 VALIDATION_YEARS = [2016, 2017, 2018, 2019, 2020]
+ALPHAS = [1, 10, 100, 1000, 10000, 100000, 1000000]  # tested penalties for ridge
 
 # names of the variables used in the models
 PROFILE = ["benchmark", "share_age_0_19", "share_age_65_plus", "share_foreign",
@@ -37,6 +39,18 @@ PROFILE_CATEGORIES = ["language_region", "urban_rural"]
 RECOMMENDATIONS = ["rec_fdp", "rec_centre", "rec_sp", "rec_svp", "rec_glp", "rec_greens"]
 PARTY_X_REC = ["fdp_x_rec", "centre_x_rec", "sp_x_rec", "svp_x_rec", "glp_x_rec", "greens_x_rec"]
 TOPIC = ["policy_area", "measure_type", "language_x_area", "urban_x_area"]
+
+
+def apply_mergers(ids, start_date):
+    # Replaces the numbers of municipalities that merged after start_date (until 1 January 2026).
+    # I go through the changes by date, because some municipalities merged more than once.
+    changes = pd.read_csv(MUNICIPALITY_LIST_DIR / "municipality_changes_2010_2026.csv")
+    changes["date"] = pd.to_datetime(changes["MutationDate"], format="%d.%m.%Y")
+    changes = changes[(changes["date"] > start_date) & (changes["InitialCode"] != changes["TerminalCode"])]
+    ids = ids.copy()
+    for _, change in changes.sort_values("date").iterrows():
+        ids[ids == change["InitialCode"]] = change["TerminalCode"]
+    return ids
 
 
 def load_model_data():
@@ -153,18 +167,32 @@ def cv_errors(model, train):
     return errors
 
 
+def ridge_cv(numeric, categories, train):
+    # Validation errors of ridge: one row per alpha, one column per year and the mean.
+    cv = pd.DataFrame(columns=VALIDATION_YEARS, dtype=float)
+    for alpha in ALPHAS:
+        model = make_model(Ridge(alpha=alpha), numeric, categories)
+        cv.loc[alpha] = cv_errors(model, train)
+    cv["mean"] = cv.mean(axis=1)
+    return cv
+
+
 def weighted_mae(y_true, y_pred, weights=None):
     # mean absolute error in points; without weights every municipality counts the same
     errors = np.abs(np.asarray(y_true) - np.asarray(y_pred))
     return np.average(errors, weights=weights)
 
 
+def weighted_variance(values, weights):
+    # variance where big municipalities count more
+    mean = np.average(values, weights=weights)
+    return np.average((values - mean) ** 2, weights=weights)
+
+
 def weighted_r2(y_true, y_pred, weights):
     # share of the weighted variance of the gap that the model explains
-    mean = np.average(y_true, weights=weights)
     squared_error = np.average((y_true - y_pred) ** 2, weights=weights)
-    variance = np.average((y_true - mean) ** 2, weights=weights)
-    return 1 - squared_error / variance
+    return 1 - squared_error / weighted_variance(y_true, weights)
 
 
 def per_vote_mae(data, column):
@@ -234,3 +262,13 @@ def bootstrap(test, first, second):
     return {"estimate (points)": difference.sum() / voters.sum(),
             "95% interval, low": np.quantile(results, 0.025),
             "95% interval, high": np.quantile(results, 0.975)}
+
+
+def bootstrap_table(test, pairs, names):
+    # one row for each pair of models, with the result of the bootstrap
+    rows = []
+    for first, second in pairs:
+        row = {"difference": names[first] + " minus " + names[second]}
+        row.update(bootstrap(test, first, second))
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("difference")
