@@ -156,6 +156,10 @@ results = results.sort_values(["vote_date", "vote_id", "municipality_id"])
 assert not results.duplicated(["vote_id", "municipality_id"]).any()
 results.to_csv(PROCESSED_DIR / "municipal_results.csv", index=False, float_format="%.4f")
 
+# not always the same: Jaberg and Rüti bei Lyssach have own results only since 2018 and 2021
+per_vote = results.groupby("vote_id")["municipality_id"].count()
+print("municipalities per vote:", per_vote.min(), "to", per_vote.max())
+
 
 # 4. Municipal profile in 2019
 

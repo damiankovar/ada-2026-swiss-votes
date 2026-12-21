@@ -28,6 +28,14 @@ Each step reads only what the previous steps saved, so a step can be rerun on it
 
 **The data is committed** (`data/raw/` and `data/processed/`), so steps 2 to 5 can be run without downloading anything. `01_get_data.py` skips every file that already exists; delete a file to download it again (for the vote results, delete the whole folder `data/raw/fso_votes/`). The data is frozen: the 2026 vote results were downloaded on 7 November 2026. Nine votes of 2026 were still marked provisional by the FSO at that date (counted, not yet validated); re-downloaded on 30 November 2026, the files were identical.
 
+**Updating with new votes**
+
+1. In `code/01_get_data.py`, change `LAST_VOTE_DATE` and `N_VOTING_DAYS`.
+2. Delete the folder `data/raw/fso_votes/` and the file `data/raw/swissvotes/swissvotes_dataset.csv`, so that both are downloaded again.
+3. Run all steps again. The results will then change, and texts with fixed numbers (for example "53 test votes") have to be adapted.
+
+For votes from 2027, the list of municipality changes (end date in `01_get_data.py`) and the years of 3-updated in `03b_additional.ipynb` also have to be extended.
+
 `docs/data_dictionary.md` describes every processed table and column; `docs/proposal.md` is the approved project proposal.
 
 ## Figures and tables (`figures/`, made by `code/04_figures.ipynb`)

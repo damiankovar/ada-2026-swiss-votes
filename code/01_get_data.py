@@ -16,6 +16,7 @@ HEADERS = {"User-Agent": "ada-2026-swiss-votes (student project, HEC Lausanne)"}
 
 FIRST_VOTE_DATE = "2010-01-01"
 LAST_VOTE_DATE = "2026-09-27"  # last vote with results when I downloaded the data (7 Nov 2026)
+N_VOTING_DAYS = 52  # number of voting days up to this date, one file each
 
 
 def download(url, path, params=None):
@@ -33,10 +34,10 @@ def download(url, path, params=None):
 # The links are not regular, so I take them from the opendata.swiss catalogue.
 # To download the vote results again, delete the folder data/raw/fso_votes/.
 n_files = len(list(FSO_VOTES_DIR.glob("*.json")))
-if n_files == 52:  # all voting days from 2010 to September 2026
-    print("already there: 52 vote files")
+if n_files == N_VOTING_DAYS:
+    print(f"already there: {n_files} vote files")
 elif n_files > 0:  # for example if a download was interrupted
-    sys.exit(f"expected 52 vote files, found {n_files}: delete data/raw/fso_votes/ and run 01 again")
+    sys.exit(f"expected {N_VOTING_DAYS} vote files, found {n_files}: delete data/raw/fso_votes/ and run 01 again")
 else:
     catalogue = requests.get(
         "https://ckan.opendata.swiss/api/3/action/package_show",
