@@ -26,7 +26,7 @@ After running step 3 again, also run step 4, because step 3 writes these four ta
 
 Each step reads only what the previous steps saved, so a step can be rerun on its own. Times measured on a laptop. Random seeds are fixed, so the results are the same on every run.
 
-**The data is committed** (`data/raw/` and `data/processed/`), so steps 2 to 5 can be run without downloading anything. `01_get_data.py` skips every file that already exists; delete a file to download it again. The data is frozen: the 2026 vote results were downloaded on 7 November 2026. Nine votes of 2026 were still marked provisional by the FSO at that date (counted, not yet validated); re-downloaded on 30 November 2026, the files were identical.
+**The data is committed** (`data/raw/` and `data/processed/`), so steps 2 to 5 can be run without downloading anything. `01_get_data.py` skips every file that already exists; delete a file to download it again (for the vote results, delete the whole folder `data/raw/fso_votes/`). The data is frozen: the 2026 vote results were downloaded on 7 November 2026. Nine votes of 2026 were still marked provisional by the FSO at that date (counted, not yet validated); re-downloaded on 30 November 2026, the files were identical.
 
 `docs/data_dictionary.md` describes every processed table and column; `docs/proposal.md` is the approved project proposal.
 

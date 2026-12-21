@@ -3,6 +3,7 @@
 # Run from the repository root: python code/01_get_data.py
 
 import json
+import sys
 import zipfile
 
 import requests
@@ -31,8 +32,11 @@ def download(url, path, params=None):
 # 1. Vote results by municipality, one JSON file per voting day.
 # The links are not regular, so I take them from the opendata.swiss catalogue.
 # To download the vote results again, delete the folder data/raw/fso_votes/.
-if len(list(FSO_VOTES_DIR.glob("*.json"))) > 0:
-    print("already there: vote results")
+n_files = len(list(FSO_VOTES_DIR.glob("*.json")))
+if n_files == 52:  # all voting days from 2010 to September 2026
+    print("already there: 52 vote files")
+elif n_files > 0:  # for example if a download was interrupted
+    sys.exit(f"expected 52 vote files, found {n_files}: delete data/raw/fso_votes/ and run 01 again")
 else:
     catalogue = requests.get(
         "https://ckan.opendata.swiss/api/3/action/package_show",
