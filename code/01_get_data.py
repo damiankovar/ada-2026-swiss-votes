@@ -30,23 +30,27 @@ def download(url, path, params=None):
 
 # 1. Vote results by municipality, one JSON file per voting day.
 # The links are not regular, so I take them from the opendata.swiss catalogue.
-catalogue = requests.get(
-    "https://ckan.opendata.swiss/api/3/action/package_show",
-    params={"id": "echtzeitdaten-am-abstimmungstag-zu-eidgenoessischen-abstimmungsvorlagen"},
-    headers=HEADERS, timeout=60)
-catalogue.raise_for_status()
+# To download the vote results again, delete the folder data/raw/fso_votes/.
+if len(list(FSO_VOTES_DIR.glob("*.json"))) > 0:
+    print("already there: vote results")
+else:
+    catalogue = requests.get(
+        "https://ckan.opendata.swiss/api/3/action/package_show",
+        params={"id": "echtzeitdaten-am-abstimmungstag-zu-eidgenoessischen-abstimmungsvorlagen"},
+        headers=HEADERS, timeout=60)
+    catalogue.raise_for_status()
 
-for resource in catalogue.json()["result"]["resources"]:
-    day = resource["coverage"]  # YYYY-MM-DD, so dates can be compared as text
-    if resource["format"] == "JSON" and FIRST_VOTE_DATE <= day <= LAST_VOTE_DATE:
-        date = day.replace("-", "")
-        path = FSO_VOTES_DIR / f"sd-t-17-02-{date}-eidgAbstimmung.json"
-        download(resource["url"], path)
+    for resource in catalogue.json()["result"]["resources"]:
+        day = resource["coverage"]  # YYYY-MM-DD, so dates can be compared as text
+        if resource["format"] == "JSON" and FIRST_VOTE_DATE <= day <= LAST_VOTE_DATE:
+            date = day.replace("-", "")
+            path = FSO_VOTES_DIR / f"sd-t-17-02-{date}-eidgAbstimmung.json"
+            download(resource["url"], path)
 
-        # check that the file is for the right day
-        with open(path, encoding="utf-8") as f:
-            content = json.load(f)
-        assert content["abstimmtag"] == date
+            # check that the file is for the right day
+            with open(path, encoding="utf-8") as f:
+                content = json.load(f)
+            assert content["abstimmtag"] == date
 
 # 2. Swissvotes: topic, type and party recommendations of every vote
 download("https://swissvotes.ch/page/dataset/swissvotes_dataset.csv",
