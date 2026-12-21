@@ -1,6 +1,6 @@
 # Data dictionary
 
-This document explains the two tables in `data/processed/`, for someone who has never seen them. Both are built by `code/02_clean.py`. Every number below was read from the files themselves.
+This document explains the tables in `data/processed/`, for someone who has never seen them. Sections 1 and 2 describe the two basic tables, section 4 the other tables built by `code/02_clean.py`, and section 5 the outputs of the models. Every number below was read from the files themselves.
 
 ## Some terms first
 
@@ -27,6 +27,8 @@ The two files are joined on **`vote_id`**. All 146 values of `vote_id` appear in
 ## 1. `data/processed/municipal_results.csv`
 
 **One row is** one municipality's result on one ballot measure.
+
+This is the clean dataset with all votes, for looking up results. The models do not use it: they use `model_table.csv` (section 4.3).
 
 **Number of rows:** 307,168, with 21 columns. It covers 146 ballot measures on 52 voting days, from 07.03.2010 to 27.09.2026, and 2,105 municipalities.
 
@@ -104,7 +106,7 @@ The rows are shown vertically, because the table has 21 columns. All three are f
 
 **One row is** one federal ballot measure, with its national result and its description from Swissvotes.
 
-**Number of rows:** 146, with 19 columns. 92 measures are from votes up to 2020 (the project's training period) and 54 are from 2021 to 2026 (its test period). 10 measures, all from 2026, are still provisional.
+**Number of rows:** 146, with 19 columns. 92 measures are from votes up to 2020: 83 are the training votes (2012 to 2020), 8 are only used as history (2010 and 2011) and 1 is a tie-break question. 54 are from 2021 to 2026: 53 test votes and 1 tie-break question. 10 measures, all from 2026, are still provisional.
 
 **Things to know when reading it**
 
@@ -201,9 +203,9 @@ The cleaning script also has labels for "none" and "blank ballot", but neither v
 
 ---
 
-## 4. Tables added in phase 2
+## 4. Other tables built by the cleaning script
 
-All three are built by `code/02_clean.py` (sections 4 to 6).
+All four are built by `code/02_clean.py` (sections 4 to 7).
 
 ### 4.1 `data/processed/municipal_profile.csv`
 
@@ -233,7 +235,7 @@ All three are built by `code/02_clean.py` (sections 4 to 6).
 
 ### 4.2 `data/processed/national_party_shares_2019.csv`
 
-Six rows: national share of FDP 15.1, Centre (CVP + BDP) 13.8, SP 16.8, SVP 25.6, GLP 7.8, Greens 13.2 (%), from the "CH" row of the regional portraits. Used in phase 3 to centre the party shares.
+Six rows: national share of FDP 15.1, Centre (CVP + BDP) 13.8, SP 16.8, SVP 25.6, GLP 7.8, Greens 13.2 (%), from the "CH" row of the regional portraits. Used to see where a party is stronger than in Switzerland as a whole.
 
 ### 4.3 `data/processed/model_table.csv`
 
@@ -241,7 +243,7 @@ Six rows: national share of FDP 15.1, Centre (CVP + BDP) 13.8, SP 16.8, SVP 25.6
 
 - It is `municipal_results.csv` **without the 2 tie-break questions** (552.3 of 28.11.2010 and 682.3 of 08.03.2026; 4,208 rows), because they are not yes/no questions.
 - The `rec_` columns are numbers here: **yes = +1, no = −1, anything else = 0** (after removing the tie-breaks, the only other value is "free vote": SP 3, SVP 3, Centre 2, Greens 7, GLP 4 measures).
-- All columns of `municipal_profile.csv` are added (except name and canton, already present).
+- All columns of `municipal_profile.csv` are added, except the names.
 - `exclude_from_model` = 1 marks rows that are kept in the file but must be left out of model fitting and evaluation (9,488 rows, 3.13% of rows, 3.05% of yes + no votes):
   - Rüti bei Lyssach (422) and Jaberg (868), 128 rows: they have their own results only from 2021 and 2018, so their history is incomplete.
   - The 65 municipalities of the six single-seat cantons (UR, OW, NW, GL, AR, AI), 9,360 rows, 3.04% of yes + no votes. With one seat elected by majority vote, their 2019 "party shares" show which candidates ran, not how much support each party has (in Glarus, for example, SVP and FDP had no candidate, so their share is 0, while the Centre gets about 62% from the BDP seat). Used in the party × recommendation interactions, these values would be misleading.
@@ -288,11 +290,11 @@ Training votes: 2012–2020 (83); test votes: 2021–2026 (53). Rows marked `exc
 
 | File | One row is | Columns |
 |---|---|---|
-| `predictions.csv` | a (vote, municipality) of the training or test period | identifiers, `period`, `yes_no_votes`, `policy_area`, `language_region`, `urban_rural`, `national_yes_pct`, `yes_pct`, `deviation` (actual gap), predicted gaps `model0`, `benchmark`, `model2`, `model3`, `model4`, and the matching predicted yes-shares `*_yes_pct` (= national yes-share + predicted gap) |
-| `predictions_knn.csv` | a (vote, municipality) of the training or test period | `vote_id`, `municipality_id`, `benchmark_knn` (prediction of 1c); kept apart from `predictions.csv` so that file stayed unchanged |
+| `predictions.csv` | a (vote, municipality) of the training or test period | identifiers, `period`, `yes_no_votes`, `policy_area`, `language_region`, `urban_rural`, `national_yes_pct`, `yes_pct`, `deviation` (actual gap), predicted gaps `model0`, `benchmark`, `model2`, `model3`, `model4`, and the matching predicted yes-shares `*_yes_pct` (= national yes-share + predicted gap). The figures only use `benchmark` and `model3`; the other predictions are there for looking up |
+| `predictions_knn.csv` | a (vote, municipality) of the training or test period | `vote_id`, `municipality_id`, `benchmark_knn` (prediction of 1c); in its own file, because 1c was added later |
 | `predictions_exact.csv` | a (vote, municipality) of the training or test period | `vote_id`, `municipality_id`, and the predictions `benchmark`, `benchmark_knn`, `model3` without rounding, read by `03b_additional.ipynb` |
 | `model_comparison.csv` | a model (labels above) | weighted and unweighted MAE on training and test votes; `test R2 weighted`: 1 minus the weighted squared error divided by the weighted variance of the gap, over all test rows together; on how many of the 53 test votes the model's per-vote weighted MAE is lower than the benchmark's and than ridge's; `origin`: planned in the proposal, or added during the analysis (the proposal planned the neural network only if clear patterns remained in the errors) |
-| `per_vote_errors.csv` | a test vote | date, policy area, national yes-share, and the weighted MAE of every model on that vote (columns named as in `predictions.csv`; `benchmark_svp` = 1b, `benchmark_knn` = 1c, `benchmark_knn_frozen` = 1c-frozen, `model3_updated`, `model3_centred` = 3r, `model3a_centred` = 3ar) |
+| `per_vote_errors.csv` | a test vote | date, policy area, national yes-share, and the weighted MAE of every model on that vote (columns named as in `predictions.csv`; `benchmark_svp` = 1b, `benchmark_knn` = 1c, `benchmark_knn_frozen` = 1c-frozen, `model3_updated`, `model3_centred` = 3r, `model3a_centred` = 3ar). The figures only use `benchmark`, `model3` and `benchmark_knn`; the other models are there for looking up |
 | `robustness_bootstrap.csv` | a version of 1c compared with ridge, cut-off at 2020 | weighted test MAE of 1c minus ridge with 95% bootstrap interval (62 test votes): 1c as it is, 1c with votes up to 2019 only, 1c with k = 20 |
 | `robustness_k.csv` | a value of k for benchmark 1c (5, 10, 20) | test MAE, weighted and unweighted, with the cut-off at 2021 and at 2020; k = 10 was chosen on the validation votes 2016–2020, not with this table |
 | `robustness.csv` | a model (0–4 and 1c) | test MAE with the train/test cut-off at 2021 (main) and at 2020, and per-vote comparisons for the 2020 cut-off |

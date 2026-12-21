@@ -1,5 +1,6 @@
 # Downloads the raw data into data/raw/.
-# Files that are already there are not downloaded again. To get a new version, delete the file first.
+# Files that are already there are not downloaded again. To get a new version, delete the file first
+# (for the vote results, the whole folder).
 # Run from the repository root: python code/01_get_data.py
 
 import json
