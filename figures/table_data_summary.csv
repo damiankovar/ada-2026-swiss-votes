@@ -1,0 +1,21 @@
+part,name,votes,municipalities,rows,mean,sd,mean absolute value,min,max
+gap (points),history (2010-2011),8,2038,16304,-1.78,10.2,8.12,,
+gap (points),train (2012-2020),83,2038,169154,-0.86,10.24,7.93,,
+gap (points),test (2021-2026),53,2038,108014,-1.46,9.97,7.82,,
+municipal profile 2019,population_2019,,2038,,4109.18,13264.99,,32.0,420217.0
+municipal profile 2019,share_age_0_19,,2038,,20.5,3.34,,2.13,37.21
+municipal profile 2019,share_age_65_plus,,2038,,19.35,4.41,,6.46,40.31
+municipal profile 2019,share_foreign,,2038,,17.14,9.73,,0.0,57.77
+municipal profile 2019,party_fdp,,2038,,14.94,8.4,,0.0,57.26
+municipal profile 2019,party_centre,,2038,,15.11,12.82,,0.0,79.48
+municipal profile 2019,party_sp,,2038,,13.86,6.14,,0.0,49.34
+municipal profile 2019,party_svp,,2038,,30.94,12.99,,2.86,84.11
+municipal profile 2019,party_glp,,2038,,6.49,3.92,,0.0,23.78
+municipal profile 2019,party_greens,,2038,,11.33,5.87,,0.0,38.38
+language_region,German,,1300,,,,,,
+language_region,French,,606,,,,,,
+language_region,Italian,,115,,,,,,
+language_region,Romansh,,17,,,,,,
+urban_rural,rural,,1041,,,,,,
+urban_rural,intermediate,,538,,,,,,
+urban_rural,urban,,459,,,,,,

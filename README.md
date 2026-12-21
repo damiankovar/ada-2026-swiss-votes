@@ -50,6 +50,7 @@ For votes from 2027, the list of municipality changes (end date in `01_get_data.
 | `fig_f_ridge_error_over_time.png` | ridge's per-vote test error over 2021–2026 |
 | `fig_g_spread_ratio_by_lopsidedness.png` | spread of ridge's predicted gaps relative to the actual gaps, per test vote |
 | `fig_h_map_error_1c.png` | map: plain average test error of 1c in each municipality, not weighted by voters |
+| `table_data_summary.csv` | summary of the data: the gap in each period, and the profile of the 2,038 modelled municipalities (unweighted) |
 | `table_model_comparison.csv` | main models (0, 1, 1b, 1c, 2, 3, 3a, 3b, 4): weighted and unweighted MAE, weighted R² on the test votes, test votes beating the benchmark and ridge, and whether the model was planned in the proposal or added during the analysis |
 | `table_model_variants.csv` | the same for the variants of 1c and ridge (1c-frozen, 3c, 3-updated, 3r, 3ar) |
 | `table_robustness.csv` | models 0–4 and 1c with the train/test cut-off one year earlier |
