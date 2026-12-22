@@ -7,8 +7,8 @@ import json
 
 import pandas as pd
 
-from helpers import (FSO_VOTES_DIR, PROCESSED_DIR, REGIONAL_PORTRAITS_DIR, SPATIAL_CLASSIFICATIONS_DIR,
-                     SWISSVOTES_DIR, apply_mergers)
+from helpers import (FSO_VOTES_DIR, PROCESSED_DIR, PROFILE, PROFILE_CATEGORIES, RECOMMENDATIONS,
+                     REGIONAL_PORTRAITS_DIR, SPATIAL_CLASSIFICATIONS_DIR, SWISSVOTES_DIR, apply_mergers)
 
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -272,6 +272,16 @@ print("rows not used in the models:", excluded.sum())
 
 assert not model_table.duplicated(["vote_id", "municipality_id"]).any()
 assert model_table.notna().all().all()
+modelled = model_table[model_table["exclude_from_model"] == 0]
+
+# the variables used by the models (the benchmark is calculated later, in 03)
+model_variables = ["deviation", "yes_no_votes", "policy_area", "measure_type"] + PROFILE_CATEGORIES + RECOMMENDATIONS
+model_variables = model_variables + [column for column in PROFILE if column != "benchmark"]
+assert modelled[model_variables].notna().all().all()
+
+# should be about 0: the gaps of the municipalities cancel out
+weighted_gap = (modelled["deviation"] * modelled["yes_no_votes"]).sum() / modelled["yes_no_votes"].sum()
+print("average gap of the modelled rows, weighted by voters:", round(weighted_gap, 2))
 model_table.to_csv(PROCESSED_DIR / "model_table.csv", index=False, float_format="%.4f")
 
 
