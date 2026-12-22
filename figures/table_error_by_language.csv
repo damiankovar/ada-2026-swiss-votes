@@ -1,0 +1,5 @@
+language_region,municipalities,benchmark MAE,ridge MAE,1c MAE
+German,1300,6.901,4.67,4.105
+Italian,115,6.188,5.749,5.277
+Romansh,17,5.833,5.884,4.269
+French,606,9.118,7.196,6.624
