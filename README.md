@@ -58,6 +58,7 @@ For votes from 2027, the list of municipality changes (end date in `01_get_data.
 | `table_robustness_bootstrap.csv` | 1c minus ridge with the earlier cut-off, with 95% bootstrap intervals |
 | `table_bootstrap.csv` | 95% bootstrap intervals for differences in test error between models |
 | `table_error_by_canton.csv` | test error of benchmark and ridge by canton |
+| `table_calibration.csv` | calibration slope (actual gap on predicted gap, test votes) of benchmark, ridge and 1c |
 | `table_error_by_language.csv` | test error of benchmark, ridge and 1c by language region (the numbers of figure e) |
 | `table_error_by_vote_type.csv` | test error of benchmark, ridge and 1c on left–right vs cross-cutting votes, and how similar the 10 earlier votes used by 1c are |
 | `table_spread_per_vote.csv` | per test vote: spread of predicted and actual gaps |

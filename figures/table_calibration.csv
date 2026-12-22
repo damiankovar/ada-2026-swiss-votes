@@ -1,0 +1,4 @@
+model,calibration slope
+1 Benchmark,0.609
+3 Ridge + interactions,1.027
+"1c Benchmark, k most similar earlier votes",0.996
