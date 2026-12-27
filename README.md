@@ -2,6 +2,10 @@
 
 This project predicts, before any results are known, how far each Swiss municipality's yes-share will be from the national yes-share in a federal vote (144 votes, 2010–2026, about 2,100 municipalities). It compares a benchmark (the municipality's average gap in earlier votes) with weighted and ridge regressions and a small neural network, and tests whether the characteristics of the ballot measure (party recommendations, policy area) improve the prediction.
 
+## Recording
+
+Presentation of the project (about 15 minutes): https://youtu.be/0WJDjtq_ULg
+
 ## Install
 
 Written for Python 3.12 (the Nuvolos workspace).
