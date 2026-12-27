@@ -14,6 +14,14 @@ pip install -r requirements.txt
 
 ## Run, in order (from the repository root)
 
+To run everything, from the repository root:
+
+```
+python main.py
+```
+
+It takes about 10 minutes and runs the five steps below in order. Each step can also be run on its own:
+
 | Step | Command | Time | Produces |
 |---|---|---|---|
 | 1 | `python code/01_get_data.py` | about 25 s (full download of `data/raw/`); a few seconds if the files are present | `data/raw/`: vote results, Swissvotes, regional portraits, municipality changes, spatial classifications, municipal boundaries |
